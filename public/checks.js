@@ -2,6 +2,7 @@
 import { h, icon } from "./dom.js";
 
 const ICONS = { check_url: "link", check_upi_id: "card", check_phone: "phone" };
+const MASKED_PILL = ["", "Masked by app"]; // real receipts hide digits, so this stays neutral
 const PHONE_LABELS = {
   indian_mobile: "Indian mobile", indian_tollfree: "Indian toll-free", indian_landline: "Indian landline",
   international: "International", short_code: "Short code",
@@ -40,6 +41,7 @@ function describeUrl(r, input, signals) {
 
 function describeUpi(r, input, signals) {
   const title = String(r.upi_id || input.upi_id || "");
+  if (r.status === "masked") return { title, facts: [], pills: [MASKED_PILL] };
   if (r.status !== "ok") return { title, facts: [], pills: [["amber", "Not a valid UPI ID"]] };
   const pills = [];
   for (const s of signals) {
@@ -52,6 +54,7 @@ function describeUpi(r, input, signals) {
 
 function describePhone(r, input) {
   const title = String(r.input || input.number || "");
+  if (r.status === "masked") return { title, facts: [], pills: [MASKED_PILL] };
   if (r.status !== "ok") return { title, facts: [], pills: [["", "Not a valid number"]] };
   const tone = r.type === "international" ? "red" : r.type === "indian_mobile" ? "amber" : "";
   const country = r.type === "international" && r.country ? `: ${r.country}` : "";

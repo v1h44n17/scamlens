@@ -137,6 +137,9 @@ export function renderResult(data, lang, root, actions, bannerText) {
     h("div", { class: "verdict-summary reveal", style: "--i:1" }, [
       h("p", { class: "summary", text: String(v.summary || "") }),
       h("p", { class: "advice", text: meta.advice }),
+      v.payment_screenshot === true || v.scam_type === "fake_payment_proof"
+        ? h("p", { class: "payment-note" }, [icon("card"), h("span", { text: "Only your own bank or UPI app can confirm the money arrived." })])
+        : null,
     ]),
     section(2, "Why", [reasons(list(v.red_flags), meta)]),
     section(3, "Checks run", [checks.length

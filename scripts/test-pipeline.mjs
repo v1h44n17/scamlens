@@ -154,5 +154,27 @@ const realFetch = globalThis.fetch;
   console.log("ok 6 — official domains never reported as suspicious links or red flags");
 }
 
+// --- Test 7: masked values are normal on receipts, and payment receipts are recognised ---
+{
+  const { checkUpiId, checkPhone, extractEntities } = await import("../lib/tools.js");
+  for (const v of ["ra••••sh@okaxis", "ra****@okaxis", "XXXXXX1234@ybl", "98xx@ybl"]) {
+    const r = checkUpiId(v);
+    assert.equal(r.status, "masked", v);
+    assert.deepEqual(r.risk_signals, []);
+    assert.match(r.notes[0], /normal on real receipts/);
+  }
+  for (const v of ["+91 98••••••10", "98*****210", "XXXXXX3210", "xx3210"]) assert.equal(checkPhone(v).status, "masked", v);
+  for (const v of ["maxx@ybl", "foxx99@okaxis"]) assert.equal(checkUpiId(v).status, "ok", v);
+  assert.equal(checkPhone("9876543210").status, "ok");
+  assert.ok(checkUpiId("sellerhelp.refund@ybl").risk_signals.length > 0);
+  assert.deepEqual(extractEntities("From ra••••sh@okaxis").upi_ids, []);
+  const receipt = { ...VERDICT, verdict: "LIKELY_SAFE", risk_score: 10, scam_type: "none", red_flags: [], payment_screenshot: true };
+  const checks = [{ tool: "check_upi_id", input: {}, result: checkUpiId("ra••••sh@okaxis") }, { tool: "check_phone", input: {}, result: checkPhone("98••••••10") }];
+  const v = applyGuardrails(normaliseVerdict(receipt), checks, "Google Pay bank payment");
+  assert.equal(v.verdict, "LIKELY_SAFE");
+  assert.equal(v.payment_screenshot, true);
+  console.log("ok 7 — masked digits stay neutral; genuine receipts stay LIKELY_SAFE");
+}
+
 globalThis.fetch = realFetch;
 console.log("\nAll offline pipeline tests passed.");

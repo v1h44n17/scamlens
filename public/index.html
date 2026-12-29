@@ -90,6 +90,11 @@
         <textarea id="message-input" rows="4" maxlength="5000"
           placeholder="Or paste the message, link or number here. You can also add context, e.g. 'buyer sent this payment screenshot'"></textarea>
 
+        <div class="context-chips" role="group" aria-label="Where is it from? (optional)">
+          <button type="button" class="chip" data-context>It's from my own payment app</button>
+          <button type="button" class="chip" data-context>Someone sent me this screenshot</button>
+        </div>
+
         <div class="input-row">
           <div class="segmented" role="radiogroup" aria-label="Answer language">
             <button type="button" class="seg-btn active" data-lang="en" role="radio" aria-checked="true">English</button>

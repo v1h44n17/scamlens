@@ -139,6 +139,13 @@ async function runQuery(query) {
   }
 }
 
+// Context chips: put their sentence in the message box, replacing the other chip's sentence and
+// keeping anything the person typed.
+function addContext(sentence, all) {
+  const own = els.message.value.split("\n").filter((line) => !all.includes(line.trim())).join("\n").trim();
+  els.message.value = own ? `${own}\n${sentence}` : sentence;
+}
+
 async function runCheck() {
   if (state.loading) return;
   const text = els.message.value.trim();
@@ -207,6 +214,10 @@ function init() {
       onclick: () => runSample(sample),
     }));
   }
+
+  const contextChips = [...document.querySelectorAll("[data-context]")];
+  const sentences = contextChips.map((chip) => chip.textContent);
+  for (const chip of contextChips) chip.addEventListener("click", () => addContext(chip.textContent, sentences));
 
   // Language buttons
   for (const btn of document.querySelectorAll(".seg-btn")) btn.addEventListener("click", () => setLang(btn.dataset.lang));
