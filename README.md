@@ -7,7 +7,7 @@ link, UPI ID or phone number — or drop a screenshot — and ScamLens tells you
 scam, why, what real checks found, what to do next, and gives you a ready-to-send cybercrime
 complaint draft.
 
-- **Live app:** https://scamlens-vp.pages.dev
+- **Live app:** https://scamlens.vihaanp6248.workers.dev (Cloudflare Workers) · https://scamlens-vp.pages.dev (Cloudflare Pages)
 - **Repository:** https://github.com/v1h44n17/scamlens
 - **Event:** HACKCEMBER'26 x Parul University · Track: Best Use of Gemma 4
 
@@ -154,6 +154,13 @@ Cloudflare Pages project `scamlens-vp` (Functions + static assets):
 ```bash
 npx wrangler pages secret put GEMINI_API_KEY --project-name scamlens-vp
 npm run deploy         # wrangler pages deploy public --project-name scamlens-vp
+```
+
+Cloudflare Worker `scamlens` (`worker/index.js` + `wrangler.jsonc`) runs the same handlers and assets.
+Cloudflare builds it from GitHub on every push to `main`; its key is a Worker secret:
+
+```bash
+npx wrangler secret put GEMINI_API_KEY --name scamlens
 ```
 
 ## Limitations

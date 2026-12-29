@@ -19,6 +19,7 @@
 | 6 | UI/UX polish (branch `ui-polish`) | `v1.1.0` | Done |
 | 7 | Design v2 + complaint report fix | `v1.2.0` | Done |
 | 8 | Payment receipt accuracy | `v1.2.1` | Done |
+| 9 | Cloudflare Workers deployment | `v1.2.2` | Done |
 
 ## Decisions & notes
 
@@ -179,3 +180,10 @@
 - **Limit:** a well-made fake receipt with no visible errors can also come back LIKELY_SAFE. A screenshot can't
   prove payment, so the result always says to check your own bank/UPI app.
 - Covered by pipeline tests 7 and 8.
+
+## Cloudflare Workers deployment (`v1.2.2`)
+
+- `worker/index.js` routes `/api/*` to the existing Pages Functions handlers and serves `public/` as static assets.
+  No changes to `lib/` or `public/`. Live at https://scamlens.vihaanp6248.workers.dev
+- Pushing to `main` builds the Worker. The Pages project `scamlens-vp` has no Git connection, so it only changes
+  with `npm run deploy`.
