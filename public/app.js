@@ -262,6 +262,10 @@ function init() {
 
   initReport();
   loadHealth();
+
+  // Decorative WebGL band: fetched only once the browser is idle, so it never delays the input card.
+  const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 400));
+  idle(() => { import("./hero.js").then((m) => m.startHero($("hero-band"))).catch(() => { /* CSS gradient stays */ }); });
 }
 
 init();

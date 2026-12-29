@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0b0d10">
   <meta name="description" content="ScamLens checks a suspicious screenshot or message and tells you if it is a scam, with red flags, real safety checks and next steps. Powered by Gemma 4.">
   <title>ScamLens — Check before you click, pay or reply</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='21' cy='21' r='13' fill='none' stroke='%235b9dff' stroke-width='4'/%3E%3Cpath d='M31 31L42 42' stroke='%235b9dff' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M15.5 21.5l4 4 7.5-8' fill='none' stroke='%2330a46c' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='21' cy='21' r='13' fill='none' stroke='%235b9dff' stroke-width='4'/%3E%3Cpath d='M31 31L42 42' stroke='%235b9dff' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M15.5 21.5l4 4 7.5-8' fill='none' stroke='%235b9dff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="ScamLens">
@@ -23,6 +23,7 @@
   <meta name="twitter:image" content="https://scamlens-vp.pages.dev/og.png">
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/result.css">
+  <link rel="stylesheet" href="/motion.css">
 </head>
 <body>
   <!-- One icon set: 24px grid, 1.75 stroke, currentColor (styled by .icon in style.css) -->
@@ -41,33 +42,31 @@
     <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></symbol>
   </svg>
 
+  <div class="scroll-progress" aria-hidden="true"></div>
+  <div class="hero-band" id="hero-band" aria-hidden="true"></div>
   <div class="page">
-    <header class="site-header">
+    <header class="site-header reveal">
       <svg class="lens" viewBox="0 0 48 48" fill="none" aria-hidden="true">
         <defs>
           <linearGradient id="lensGrad" x1="8" y1="8" x2="42" y2="42" gradientUnits="userSpaceOnUse">
             <stop offset="0" stop-color="#5b9dff"/>
-            <stop offset="1" stop-color="#30a46c"/>
+            <stop offset="1" stop-color="#2f6fe6"/>
           </linearGradient>
         </defs>
         <circle cx="21" cy="21" r="13" stroke="url(#lensGrad)" stroke-width="4" fill="rgba(91,157,255,0.12)"/>
         <path d="M31 31 L42 42" stroke="url(#lensGrad)" stroke-width="5" stroke-linecap="round"/>
-        <path d="M15.5 21.5 L19.5 25.5 L27 17.5" stroke="#30a46c" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M15.5 21.5 L19.5 25.5 L27 17.5" stroke="#8ebcff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
-      <h1>ScamLens</h1>
+      <p class="brand">ScamLens</p>
       <span class="pill">Powered by Gemma 4</span>
     </header>
-    <div class="intro">
-      <p class="lead">Got a suspicious message? Drop a screenshot or paste it&nbsp;— we'll tell you if it's a scam.</p>
-      <ul class="trust" aria-label="Why use ScamLens">
-        <li><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg>Checks links, UPI IDs &amp; numbers</li>
-        <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>English · हिन्दी · ગુજરાતી</li>
-        <li><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>We don't store anything</li>
-      </ul>
+    <div class="hero">
+      <h1 class="reveal" style="--i:1">Got a suspicious message?</h1>
+      <p class="lead reveal" style="--i:2">Drop a screenshot or paste it&nbsp;— we'll tell you if it's a scam.</p>
     </div>
 
     <main>
-      <section class="card input-card" aria-label="Check a screenshot or message">
+      <section class="card input-card reveal" style="--i:3" aria-label="Check a screenshot or message">
         <div class="dropzone" id="dropzone" role="button" tabindex="0"
              aria-label="Add a screenshot: click to choose a file, drag and drop, or paste with Ctrl+V or Cmd+V">
           <div class="dropzone-hint" id="dropzone-hint">
@@ -111,15 +110,22 @@
 
       <section class="result-area" id="result-area" aria-live="polite"></section>
 
-      <!-- Hidden by CSS while the result area has content -->
-      <section class="how" aria-labelledby="how-title">
-        <h2 class="section-title" id="how-title">How it works</h2>
-        <ol>
-          <li><span class="how-icon"><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg></span><span>Share a screenshot or message</span></li>
-          <li><span class="how-icon"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></span><span>Gemma 4 reads it &amp; checks links, UPI IDs, numbers</span></li>
-          <li><span class="how-icon"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span><span>Clear verdict + what to do</span></li>
-        </ol>
-      </section>
+      <!-- Beside the input card on wide screens; below it on small ones, where it hides once there is a result -->
+      <aside class="side reveal" style="--i:4">
+        <section class="card how" aria-labelledby="how-title">
+          <h2 class="section-title" id="how-title">How it works</h2>
+          <ol>
+            <li><span class="how-icon"><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg></span><span>Share a screenshot or message</span></li>
+            <li><span class="how-icon"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></span><span>Gemma 4 reads it &amp; checks links, UPI IDs, numbers</span></li>
+            <li><span class="how-icon"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span><span>Clear verdict + what to do</span></li>
+          </ol>
+        </section>
+        <ul class="trust" aria-label="Good to know">
+          <li><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg>Checks links, UPI IDs &amp; numbers</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>English · हिन्दी · ગુજરાતી</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>We don't store anything</li>
+        </ul>
+      </aside>
     </main>
 
     <footer class="site-footer">

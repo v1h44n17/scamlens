@@ -62,7 +62,7 @@ function describePhone(r, input) {
   };
 }
 
-export function renderCheck(check) {
+function describe(check) {
   const tool = check && check.tool;
   const input = (check && check.input) || {};
   const r = (check && check.result) || {};
@@ -80,15 +80,37 @@ export function renderCheck(check) {
   if (r.status === "ok" && !signals.length && tone !== "green") d.pills.push(["", "Nothing unusual found"]);
 
   const lines = [...signals.map((t) => ["", t]), ...[...d.facts, ...notes].filter(Boolean).map((t) => ["note", t])];
+  return { title: d.title || "Check", pills: d.pills, tone, lines, icon: ICONS[tool] || "shield" };
+}
+
+export function renderCheck(check) {
+  const { title, pills, tone, lines, icon: name } = describe(check);
   return h("li", { class: "check-row " + tone }, [
-    h("span", { class: "check-icon" }, icon(ICONS[tool] || "shield")),
+    h("span", { class: "check-icon" }, icon(name)),
     h("div", { class: "check-main" }, [
-      h("p", { class: "check-input", text: d.title || "Check" }),
-      h("div", { class: "pills" }, d.pills.map(([t, text]) => h("span", { class: "status-pill " + t, text }))),
+      h("p", { class: "check-input", text: title }),
+      h("div", { class: "pills" }, pills.map(([t, text]) => h("span", { class: "status-pill " + t, text }))),
       lines.length ? h("details", { class: "check-details" }, [
         h("summary", { text: "Details" }),
         h("ul", {}, lines.map(([cls, text]) => h("li", { class: cls, text }))),
       ]) : null,
+    ]),
+  ]);
+}
+
+// Compact line for the side panel on wide screens: the most serious finding, plus how many more.
+export function renderCheckSummary(check) {
+  const { title, pills, tone, icon: name } = describe(check);
+  const top = pills.find(([t]) => t === tone) || pills[0];
+  const more = pills.filter(([t]) => t === "red" || t === "amber").length - 1;
+  return h("li", { class: "check-row " + tone }, [
+    h("span", { class: "check-icon" }, icon(name)),
+    h("div", { class: "check-main" }, [
+      h("p", { class: "check-input", text: title }),
+      h("div", { class: "pills" }, [
+        h("span", { class: "status-pill " + top[0], text: top[1] }),
+        more > 0 ? h("span", { class: "more", text: `+${more} more` }) : null,
+      ]),
     ]),
   ]);
 }

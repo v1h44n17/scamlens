@@ -1,7 +1,7 @@
 // public/render.js — verdict card (gauge, reasons, checks, next steps, actions) and error card.
 // All model output is inserted with textContent / createElement only (never innerHTML).
 import { h, svg, icon, reducedMotion, scrollToNode } from "./dom.js";
-import { renderCheck } from "./checks.js";
+import { renderCheck, renderCheckSummary } from "./checks.js";
 
 const VERDICTS = {
   SCAM: { cls: "scam", label: "SCAM", icon: "alert", advice: "Don't click, pay or reply." },
@@ -73,7 +73,8 @@ function riskGauge(score) {
 }
 
 // --- result card ----------------------------------------------------------------------------
-const section = (title, children) => h("section", { class: "section" }, [h("h3", { class: "section-title", text: title }), ...children]);
+// Parts appear one after the other: .reveal delays each by its --i (motion.css).
+const section = (i, title, children) => h("section", { class: "section reveal", style: `--i:${i}` }, [h("h3", { class: "section-title", text: title }), ...children]);
 const empty = (text) => h("p", { class: "section-empty", text });
 const list = (v) => (Array.isArray(v) ? v : []);
 const steps = (items) => h("ol", { class: "todo" }, items.map((step) => h("li", { text: String(step) })));
@@ -103,7 +104,7 @@ function paidBox(paid) {
 // Short labels are shown in the phone's bottom bar; screen readers always get the full one.
 function actionBar(waText, actions) {
   const inner = (name, full, short) => [icon(name), h("span", { class: "label-full", text: full }), h("span", { class: "label-short", "aria-hidden": "true", text: short })];
-  return h("div", { class: "actions" }, [
+  return h("div", { class: "actions reveal", style: "--i:5" }, [
     h("button", { type: "button", class: "primary-btn", "aria-label": "Report", onclick: actions.openReport }, inner("alert", "Report", "Report")),
     h("a", {
       class: "secondary-btn", href: "https://wa.me/?text=" + encodeURIComponent(waText), target: "_blank", rel: "noopener",
@@ -126,32 +127,38 @@ export function renderResult(data, lang, root, actions, bannerText) {
   const model = data.model || "Gemma 4";
 
   const card = h("article", { class: "card result-card " + meta.cls }, [
-    h("div", { class: "verdict-head" }, [
+    h("div", { class: "verdict-head reveal" }, [
       gauge.node,
       h("div", { class: "verdict-text" }, [
         h("h2", { class: "badge" }, [icon(meta.icon), h("span", { text: meta.label })]),
         type ? h("span", { class: "type-chip", text: type }) : null,
       ]),
     ]),
-    h("div", { class: "verdict-summary" }, [
+    h("div", { class: "verdict-summary reveal", style: "--i:1" }, [
       h("p", { class: "summary", text: String(v.summary || "") }),
       h("p", { class: "advice", text: meta.advice }),
     ]),
-    section("Why", [reasons(list(v.red_flags), meta)]),
-    section("Checks run", [checks.length
+    section(2, "Why", [reasons(list(v.red_flags), meta)]),
+    section(3, "Checks run", [checks.length
       ? h("ul", { class: "checks" }, checks.map(renderCheck))
       : empty("No links, UPI IDs or numbers found.")]),
-    section("What to do now", [
+    section(4, "What to do now", [
       todo.length ? steps(todo) : empty("Verify through the official app or website before acting."),
       paidBox(list(v.if_already_paid)),
     ].filter(Boolean)),
     h("p", { class: "model-note", text: banner
       ? `Saved Gemma 4 result from earlier today (${model}). Screenshots and messages are never stored.`
       : `Checked with ${model} in ${seconds} s. Screenshots and messages are never stored.` }),
+  ]);
+  const side = h("aside", { class: "result-side", "aria-label": "Summary and actions" }, [
+    h("div", { class: "checks-summary reveal", style: "--i:4" }, [
+      h("h3", { class: "section-title", text: "Checks at a glance" }),
+      checks.length ? h("ul", {}, checks.map(renderCheckSummary)) : empty("No links, UPI IDs or numbers found."),
+    ]),
     actionBar(buildShareText(v, lang || "en"), actions),
   ]);
 
-  root.replaceChildren(...(banner ? [banner] : []), card);
+  root.replaceChildren(...(banner ? [banner] : []), h("div", { class: "result-layout" }, [card, side]));
   gauge.start();
   scrollToNode(banner || card);
 }
