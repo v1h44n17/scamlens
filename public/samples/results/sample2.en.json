@@ -1,0 +1,67 @@
+{
+  "ok": true,
+  "model": "gemma-4-26b-a4b-it",
+  "verdict": {
+    "verdict": "SCAM",
+    "risk_score": 95,
+    "scam_type": "fake_payment_proof",
+    "summary": "This is a fake payment screenshot designed to trick you into handing over your phone without actual money being transferred.",
+    "red_flags": [
+      {
+        "flag": "Suspicious UPI ID used for a personal transaction",
+        "evidence": "sellerhelp.refund@ybl"
+      },
+      {
+        "flag": "Fake payment proof attempt",
+        "evidence": "Payment Successful ₹5,000"
+      },
+      {
+        "flag": "Impersonation in UPI ID",
+        "evidence": "The ID contains 'sellerhelp' and 'refund' which are not used in genuine personal transfers."
+      }
+    ],
+    "entities": {
+      "urls": [],
+      "phones": [],
+      "upi_ids": [
+        "sellerhelp.refund@ybl"
+      ],
+      "amounts": [
+        "₹5,000"
+      ]
+    },
+    "what_to_do": [
+      "Do not hand over your phone to the buyer.",
+      "Open your own bank app or UPI app (like PhonePe, Google Pay, or Paytm) to check your actual balance.",
+      "Only trust the money when you see it reflected in your own bank account statement.",
+      "Block the buyer on OLX and any messaging app they are using."
+    ],
+    "if_already_paid": [
+      "If you have already handed over the phone, immediately report this to the nearest police station or via cybercrime.gov.in.",
+      "Contact your bank to report the fraudulent transaction attempt."
+    ],
+    "report_summary_en": "An individual posing as a buyer on OLX sent a fake UPI payment screenshot of ₹5,000 to claim payment for a mobile phone. The sender used a suspicious UPI ID 'sellerhelp.refund@ybl' to impersonate a service. This is a clear attempt at a fake payment proof scam."
+  },
+  "checks": [
+    {
+      "tool": "check_upi_id",
+      "input": {
+        "upi_id": "sellerhelp.refund@ybl"
+      },
+      "result": {
+        "status": "ok",
+        "upi_id": "sellerhelp.refund@ybl",
+        "valid_format": true,
+        "handle": "ybl",
+        "handle_known": true,
+        "handle_provider": "PhonePe",
+        "risk_signals": [
+          "Personal UPI IDs rarely contain 'refund'. This is common in impersonation scams",
+          "Personal UPI IDs rarely contain 'help'. This is common in impersonation scams"
+        ]
+      }
+    }
+  ],
+  "report": "CYBER FRAUD COMPLAINT – DRAFT (prepared with ScamLens)\nDate: 29-12-2026\nType of fraud: Fake UPI payment proof\nWhat happened: An individual posing as a buyer on OLX sent a fake UPI payment screenshot of ₹5,000 to claim payment for a mobile phone. The sender used a suspicious UPI ID 'sellerhelp.refund@ybl' to impersonate a service. This is a clear attempt at a fake payment proof scam.\n\nSuspicious links: None\nPhone numbers: None\nUPI IDs: sellerhelp.refund@ybl\nAmounts mentioned: ₹5,000\nKey red flags:\n- Suspicious UPI ID used for a personal transaction: sellerhelp.refund@ybl\n- Fake payment proof attempt: Payment Successful ₹5,000\n- Impersonation in UPI ID: The ID contains 'sellerhelp' and 'refund' which are not used in genuine personal transfers.\n\nMoney lost: [ ] No  [ ] Yes – amount: ______  date/time: ______  transaction ID: ______\n\nNext steps:\n1. If money was sent, call the National Cyber Crime Helpline 1930 immediately.\n2. File this complaint at https://cybercrime.gov.in\n3. Keep the original screenshots and messages. Don't delete the chat.",
+  "elapsedMs": 42120
+}

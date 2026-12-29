@@ -1,0 +1,48 @@
+{
+  "ok": true,
+  "model": "gemma-4-26b-a4b-it",
+  "verdict": {
+    "verdict": "LIKELY_SAFE",
+    "risk_score": 15,
+    "scam_type": "none",
+    "summary": "This appears to be a standard transaction alert for a payment you just made.",
+    "red_flags": [],
+    "entities": {
+      "urls": [],
+      "phones": [],
+      "upi_ids": [
+        "canteen.store@oksbi"
+      ],
+      "amounts": [
+        "Rs.250.00"
+      ]
+    },
+    "what_to_do": [
+      "Check your official bank app or UPI app to confirm the money was actually deducted.",
+      "If the amount is correct and you made the payment, you can ignore this message."
+    ],
+    "if_already_paid": [
+      "If you did NOT make this payment, immediately call the official number on the back of your debit card or use your bank's official app to report the fraud."
+    ],
+    "report_summary_en": "The user received an SMS transaction alert from 'AX-SBIINB' stating that Rs.250.00 was debited from account XX4821 to VPA canteen.store@oksbi. The user confirms this was received after a canteen payment, suggesting it is a legitimate transaction notification."
+  },
+  "checks": [
+    {
+      "tool": "check_upi_id",
+      "input": {
+        "upi_id": "canteen.store@oksbi"
+      },
+      "result": {
+        "status": "ok",
+        "upi_id": "canteen.store@oksbi",
+        "valid_format": true,
+        "handle": "oksbi",
+        "handle_known": true,
+        "handle_provider": "Google Pay",
+        "risk_signals": []
+      }
+    }
+  ],
+  "report": "CYBER FRAUD COMPLAINT – DRAFT (prepared with ScamLens)\nDate: 29-12-2026\nType of fraud: No fraud type identified\nWhat happened: The user received an SMS transaction alert from 'AX-SBIINB' stating that Rs.250.00 was debited from account XX4821 to VPA canteen.store@oksbi. The user confirms this was received after a canteen payment, suggesting it is a legitimate transaction notification.\n\nSuspicious links: None\nPhone numbers: None\nUPI IDs: canteen.store@oksbi\nAmounts mentioned: Rs.250.00\nKey red flags:\n- None noted\n\nMoney lost: [ ] No  [ ] Yes – amount: ______  date/time: ______  transaction ID: ______\n\nNext steps:\n1. If money was sent, call the National Cyber Crime Helpline 1930 immediately.\n2. File this complaint at https://cybercrime.gov.in\n3. Keep the original screenshots and messages. Don't delete the chat.",
+  "elapsedMs": 44009
+}

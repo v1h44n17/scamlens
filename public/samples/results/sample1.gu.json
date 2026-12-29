@@ -1,0 +1,76 @@
+{
+  "ok": true,
+  "model": "gemma-4-26b-a4b-it",
+  "verdict": {
+    "verdict": "SCAM",
+    "risk_score": 95,
+    "scam_type": "bank_kyc",
+    "summary": "આ એક ખોટો મેસેજ છે જે તમારું SBI એકાઉન્ટ બ્લોક કરવાની ધમકી આપીને તમારી વિગતો ચોરવાનો પ્રયાસ કરે છે.",
+    "red_flags": [
+      {
+        "flag": "ખોટી લિંક (Phishing Link)",
+        "evidence": "http://sbi-yono-kyc-verify.top/login"
+      },
+      {
+        "flag": "તાકીદ અને ધમકી (Urgency and Threat)",
+        "evidence": "account will be BLOCKED today"
+      },
+      {
+        "flag": "KYC અપડેટ માટે લિંકનો ઉપયોગ",
+        "evidence": "Update PAN immediately"
+      }
+    ],
+    "entities": {
+      "urls": [
+        "http://sbi-yono-kyc-verify.top/login"
+      ],
+      "phones": [],
+      "upi_ids": [],
+      "amounts": []
+    },
+    "what_to_do": [
+      "આ લિંક પર ક્યારેય ક્લિક કરશો નહીં.",
+      "કોઈપણ વ્યક્તિ સાથે તમારો OTP, PIN અથવા PAN વિગતો શેર કરશો નહીં.",
+      "તમારા બેંક ખાતાની સ્થિતિ જાણવા માટે સીધા SBI ની સત્તાવાર એપ અથવા બેંક શાખાનો સંપર્ક કરો.",
+      "આ મેસેજને બ્લોક કરો અને ડિલીટ કરી દો."
+    ],
+    "if_already_paid": [
+      "જો તમે આ લિંક પર કોઈ નાણાં ચૂકવ્યા હોય, તો તરત જ તમારી બેંકને જાણ કરો અને સાયબર ક્રાઈમ હેલ્પલાઇન 1930 પર કોલ કરો."
+    ],
+    "report_summary_en": "The user received a fraudulent SMS impersonating SBI, claiming their YONO account would be blocked due to incomplete KYC. The message contains a phishing link (http://sbi-yono-kyc-verify.top/login) designed to steal sensitive banking and PAN information."
+  },
+  "checks": [
+    {
+      "tool": "check_url",
+      "input": {
+        "url": "http://sbi-yono-kyc-verify.top/login"
+      },
+      "result": {
+        "status": "ok",
+        "input_url": "http://sbi-yono-kyc-verify.top/login",
+        "final_url": "http://sbi-yono-kyc-verify.top/login",
+        "redirect_chain": [
+          "http://sbi-yono-kyc-verify.top/login"
+        ],
+        "hostname": "sbi-yono-kyc-verify.top",
+        "registered_domain": "sbi-yono-kyc-verify.top",
+        "site_unreachable": false,
+        "rdap_status": "not_found",
+        "domain_registered_on": null,
+        "domain_age_days": null,
+        "impersonates": "SBI",
+        "is_official_domain": false,
+        "restricted_zone": false,
+        "risk_signals": [
+          "Looks like SBI but is not an official SBI domain (official: sbi.co.in, onlinesbi.sbi, sbi.bank.in)",
+          "Domain sbi-yono-kyc-verify.top is not registered (RDAP lookup found nothing)",
+          "Uses a cheap .top domain ending that is commonly abused in scams",
+          "Link does not use HTTPS"
+        ],
+        "notes": []
+      }
+    }
+  ],
+  "report": "CYBER FRAUD COMPLAINT – DRAFT (prepared with ScamLens)\nDate: 29-12-2026\nType of fraud: Bank / KYC fraud\nWhat happened: The user received a fraudulent SMS impersonating SBI, claiming their YONO account would be blocked due to incomplete KYC. The message contains a phishing link (http://sbi-yono-kyc-verify.top/login) designed to steal sensitive banking and PAN information.\n\nSuspicious links: http://sbi-yono-kyc-verify.top/login (real domain: sbi-yono-kyc-verify.top)\nPhone numbers: None\nUPI IDs: None\nAmounts mentioned: None\nKey red flags:\n- ખોટી લિંક (Phishing Link): http://sbi-yono-kyc-verify.top/login\n- તાકીદ અને ધમકી (Urgency and Threat): account will be BLOCKED today\n- KYC અપડેટ માટે લિંકનો ઉપયોગ: Update PAN immediately\n\nMoney lost: [ ] No  [ ] Yes – amount: ______  date/time: ______  transaction ID: ______\n\nNext steps:\n1. If money was sent, call the National Cyber Crime Helpline 1930 immediately.\n2. File this complaint at https://cybercrime.gov.in\n3. Keep the original screenshots and messages. Don't delete the chat.",
+  "elapsedMs": 50500
+}

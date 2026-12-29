@@ -1,0 +1,81 @@
+{
+  "ok": true,
+  "model": "gemma-4-26b-a4b-it",
+  "verdict": {
+    "verdict": "SCAM",
+    "risk_score": 95,
+    "scam_type": "bank_kyc",
+    "summary": "This is a fake SMS claiming your SBI account will be blocked to trick you into clicking a phishing link.",
+    "red_flags": [
+      {
+        "flag": "Urgency and threats to create panic",
+        "evidence": "your SBI YONO account will be BLOCKED today"
+      },
+      {
+        "flag": "Suspicious phishing URL",
+        "evidence": "http://sbi-yono-kyc-verify.top/login"
+      },
+      {
+        "flag": "Impersonation of a bank via a non-official domain",
+        "evidence": "sbi-yono-kyc-verify.top"
+      },
+      {
+        "flag": "Request for sensitive information (PAN) via link",
+        "evidence": "Update PAN immediately"
+      }
+    ],
+    "entities": {
+      "urls": [
+        "http://sbi-yono-kyc-verify.top/login"
+      ],
+      "phones": [],
+      "upi_ids": [],
+      "amounts": []
+    },
+    "what_to_do": [
+      "Do not click on the link provided in the SMS.",
+      "Do not enter your PAN, bank details, or OTP on any website reached through this link.",
+      "If you need to update KYC, go to the official SBI website or visit your nearest SBI branch.",
+      "Block the sender and delete the message."
+    ],
+    "if_already_paid": [
+      "If you have entered bank details or lost money, contact your bank immediately to freeze your account.",
+      "Report the fraud on the National Cyber Crime Reporting Portal at cybercrime.gov.in or call 1930."
+    ],
+    "report_summary_en": "The user received a fraudulent SMS impersonating SBI, claiming their YONO account would be blocked due to incomplete KYC. The message contained a phishing link (http://sbi-yono-kyc-verify.top/login) designed to steal PAN and banking credentials."
+  },
+  "checks": [
+    {
+      "tool": "check_url",
+      "input": {
+        "url": "http://sbi-yono-kyc-verify.top/login"
+      },
+      "result": {
+        "status": "ok",
+        "input_url": "http://sbi-yono-kyc-verify.top/login",
+        "final_url": "http://sbi-yono-kyc-verify.top/login",
+        "redirect_chain": [
+          "http://sbi-yono-kyc-verify.top/login"
+        ],
+        "hostname": "sbi-yono-kyc-verify.top",
+        "registered_domain": "sbi-yono-kyc-verify.top",
+        "site_unreachable": false,
+        "rdap_status": "not_found",
+        "domain_registered_on": null,
+        "domain_age_days": null,
+        "impersonates": "SBI",
+        "is_official_domain": false,
+        "restricted_zone": false,
+        "risk_signals": [
+          "Looks like SBI but is not an official SBI domain (official: sbi.co.in, onlinesbi.sbi, sbi.bank.in)",
+          "Domain sbi-yono-kyc-verify.top is not registered (RDAP lookup found nothing)",
+          "Uses a cheap .top domain ending that is commonly abused in scams",
+          "Link does not use HTTPS"
+        ],
+        "notes": []
+      }
+    }
+  ],
+  "report": "CYBER FRAUD COMPLAINT – DRAFT (prepared with ScamLens)\nDate: 29-12-2026\nType of fraud: Bank / KYC fraud\nWhat happened: The user received a fraudulent SMS impersonating SBI, claiming their YONO account would be blocked due to incomplete KYC. The message contained a phishing link (http://sbi-yono-kyc-verify.top/login) designed to steal PAN and banking credentials.\n\nSuspicious links: http://sbi-yono-kyc-verify.top/login (real domain: sbi-yono-kyc-verify.top)\nPhone numbers: None\nUPI IDs: None\nAmounts mentioned: None\nKey red flags:\n- Urgency and threats to create panic: your SBI YONO account will be BLOCKED today\n- Suspicious phishing URL: http://sbi-yono-kyc-verify.top/login\n- Impersonation of a bank via a non-official domain: sbi-yono-kyc-verify.top\n- Request for sensitive information (PAN) via link: Update PAN immediately\n\nMoney lost: [ ] No  [ ] Yes – amount: ______  date/time: ______  transaction ID: ______\n\nNext steps:\n1. If money was sent, call the National Cyber Crime Helpline 1930 immediately.\n2. File this complaint at https://cybercrime.gov.in\n3. Keep the original screenshots and messages. Don't delete the chat.",
+  "elapsedMs": 31661
+}

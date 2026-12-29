@@ -1,0 +1,100 @@
+{
+  "ok": true,
+  "model": "gemma-4-26b-a4b-it",
+  "verdict": {
+    "verdict": "SCAM",
+    "risk_score": 95,
+    "scam_type": "job_task",
+    "summary": "This is a fake job scam promising high daily earnings for simple tasks like liking YouTube videos.",
+    "red_flags": [
+      {
+        "flag": "Unrealistic high earnings for minimal work",
+        "evidence": "earn ₹3,000–₹8,000 daily from home. Only 10 min per task!"
+      },
+      {
+        "flag": "Impersonation of a major company",
+        "evidence": "Priya from Amazon HR team"
+      },
+      {
+        "flag": "Use of an international number for an Indian job context",
+        "evidence": "+44 7700 900123"
+      },
+      {
+        "flag": "Moving the conversation to Telegram",
+        "evidence": "join our Telegram: t.me/amazon_parttime_hr_desk"
+      }
+    ],
+    "entities": {
+      "urls": [
+        "t.me/amazon_parttime_hr_desk"
+      ],
+      "phones": [
+        "+44 7700 900123"
+      ],
+      "upi_ids": [],
+      "amounts": [
+        "₹3,000–₹8,000"
+      ]
+    },
+    "what_to_do": [
+      "Do not reply to this message.",
+      "Do not click on the Telegram link.",
+      "Block the sender immediately.",
+      "Report the number on WhatsApp."
+    ],
+    "if_already_paid": [
+      "Contact your bank immediately to report fraudulent activity.",
+      "File a complaint at cybercrime.gov.in.",
+      "Report the transaction to your local police station."
+    ],
+    "report_summary_en": "An unknown sender using an international number (+44 7700 900123) impersonated an Amazon HR representative. The scammer offered a part-time job involving liking YouTube videos for high daily pay and attempted to lure the user to a Telegram group."
+  },
+  "checks": [
+    {
+      "tool": "check_url",
+      "input": {
+        "url": "t.me/amazon_parttime_hr_desk"
+      },
+      "result": {
+        "status": "ok",
+        "input_url": "t.me/amazon_parttime_hr_desk",
+        "final_url": "https://t.me/amazon_parttime_hr_desk",
+        "redirect_chain": [
+          "http://t.me/amazon_parttime_hr_desk",
+          "https://t.me/amazon_parttime_hr_desk"
+        ],
+        "hostname": "t.me",
+        "registered_domain": "t.me",
+        "site_unreachable": false,
+        "rdap_status": "lookup_failed",
+        "domain_registered_on": null,
+        "domain_age_days": null,
+        "impersonates": null,
+        "is_official_domain": false,
+        "restricted_zone": false,
+        "risk_signals": [],
+        "notes": []
+      }
+    },
+    {
+      "tool": "check_phone",
+      "input": {
+        "number": "+44 7700 900123"
+      },
+      "result": {
+        "status": "ok",
+        "input": "+44 7700 900123",
+        "normalized": "+447700900123",
+        "country_code": "44",
+        "country": "UK",
+        "type": "international",
+        "risk_signals": [
+          "International number. Indian banks, government offices and most Indian employers don't contact people from foreign numbers"
+        ],
+        "notes": []
+      }
+    }
+  ],
+  "report": "CYBER FRAUD COMPLAINT – DRAFT (prepared with ScamLens)\nDate: 29-12-2026\nType of fraud: Part-time job / task scam\nWhat happened: An unknown sender using an international number (+44 7700 900123) impersonated an Amazon HR representative. The scammer offered a part-time job involving liking YouTube videos for high daily pay and attempted to lure the user to a Telegram group.\n\nSuspicious links: t.me/amazon_parttime_hr_desk (real domain: t.me)\nPhone numbers: +44 7700 900123\nUPI IDs: None\nAmounts mentioned: ₹3,000–₹8,000\nKey red flags:\n- Unrealistic high earnings for minimal work: earn ₹3,000–₹8,000 daily from home. Only 10 min per task!\n- Impersonation of a major company: Priya from Amazon HR team\n- Use of an international number for an Indian job context: +44 7700 900123\n- Moving the conversation to Telegram: join our Telegram: t.me/amazon_parttime_hr_desk\n\nMoney lost: [ ] No  [ ] Yes – amount: ______  date/time: ______  transaction ID: ______\n\nNext steps:\n1. If money was sent, call the National Cyber Crime Helpline 1930 immediately.\n2. File this complaint at https://cybercrime.gov.in\n3. Keep the original screenshots and messages. Don't delete the chat.",
+  "elapsedMs": 49829
+}

@@ -115,5 +115,19 @@ const realFetch = globalThis.fetch;
   console.log("ok 4 — hanging call kept and hedged; Phase B entities get real checks");
 }
 
+// --- Test 5: a 404 from rdap.org itself is "unknown", only the registry can say "not registered" ---
+{
+  const at = (url) => Object.defineProperty(new Response("{}", { status: 404 }), "url", { value: url });
+  globalThis.fetch = async (url) => (String(url).startsWith("https://rdap.org/")
+    ? at(String(url).endsWith(".me") ? String(url) : "https://rdap.zdnsgtld.com/top/domain/x")
+    : new Response("ok"));
+  const { checkUrl } = await import("../lib/tools.js");
+  const me = await checkUrl("https://t.me/some_group");
+  assert.equal(me.rdap_status, "lookup_failed");
+  assert.ok(!me.risk_signals.some((s) => /not registered/.test(s)));
+  assert.equal((await checkUrl("http://sbi-yono-kyc-verify.top/login")).rdap_status, "not_found");
+  console.log("ok 5 — TLDs without RDAP are not reported as unregistered");
+}
+
 globalThis.fetch = realFetch;
 console.log("\nAll offline pipeline tests passed.");

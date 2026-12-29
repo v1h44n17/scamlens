@@ -14,7 +14,7 @@
 | 2 | Full UI + demo samples | `v0.2.0` | Done |
 | 3 | Tools + function calling | `v0.3.0` | Done |
 | 4 | Report, share, languages, polish | `v0.4.0` | Done |
-| 4.5 | Demo reliability: live 200s, saved sample results, busy notice | `v0.5.0` | In progress |
+| 4.5 | Demo reliability: live 200s, saved sample results, busy notice | `v0.5.0` | Done |
 | 5 | README, final checks, final deploy | `v1.0.0` | Not started |
 
 ## Decisions & notes
@@ -63,6 +63,10 @@
   - Links/UPI IDs/phones first seen in the Phase B verdict are now checked too. Before, a
     screenshot got no checks at all if Phase A failed.
   - First live 200s: SBI text → SCAM 98 in 13.9 s; sample 1 screenshot → SCAM 95 in 35.5 s.
+  - Reading the first captures exposed two real bugs, fixed before re-capturing the samples:
+    (1) Gemma was not told today's date and called 29 Dec 2026 an "impossible future date";
+    (2) `.me`/`.io` links were reported as "not registered" because rdap.org's own 404 (no RDAP
+    service for that TLD) was read as the registry's answer. Regression test added.
   - Saved real live responses for the samples in `public/samples/results/`; shown only when a
     SAMPLE request fails or passes 25 s, with the amber banner. "Gemma is busy, retrying…" shows
     after 15 s. Verified in the browser with mocked responses, including that user uploads never
