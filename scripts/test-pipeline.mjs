@@ -176,5 +176,24 @@ const realFetch = globalThis.fetch;
   console.log("ok 7 — masked digits stay neutral; genuine receipts stay LIKELY_SAFE");
 }
 
+// --- Test 8: a receipt warning needs concrete evidence; real evidence always survives ---
+{
+  const { applyReceiptRules } = await import("../lib/validate.js");
+  const v = (red_flags, extra = {}) => normaliseVerdict({ ...VERDICT, verdict: "SUSPICIOUS", risk_score: 50, payment_screenshot: true, red_flags, ...extra });
+  const small = { flag: "Small amount used to test or lure", evidence: "₹10" };
+  const weak = [small, { flag: "Potential scam context", evidence: "₹10" }, { flag: "Masked phone number", evidence: "+91 •••••• 0942" }, { flag: "Never trust screenshots", evidence: "Completed" }];
+  const safe = applyReceiptRules(v(weak), [], "");
+  assert.deepEqual([safe.verdict, safe.scam_type, safe.red_flags.length], ["LIKELY_SAFE", "none", 0]);
+  assert.match(safe.what_to_do[0], /bank or UPI app/);
+  for (const real of [{ flag: "Amount font looks edited", evidence: "₹5,000" }, { flag: "UPI reference is not 12 digits", evidence: "4821 9930 11" }, { flag: "Amounts do not match", evidence: "₹5,000 / ₹500" }]) {
+    const kept = applyReceiptRules(v([small, real]), [], "");
+    assert.deepEqual([kept.verdict, kept.red_flags.length], ["SUSPICIOUS", 1], real.flag);
+  }
+  assert.equal(applyReceiptRules(v(weak), [], "A buyer sent this, should I hand it over?").verdict, "SUSPICIOUS");
+  assert.equal(applyReceiptRules(v(weak), [{ tool: "check_upi_id", result: { status: "ok", risk_signals: ["x"] } }], "").verdict, "SUSPICIOUS");
+  assert.equal(applyReceiptRules(v(weak, { payment_screenshot: false }), [], "").verdict, "SUSPICIOUS");
+  console.log("ok 8 — receipts need concrete evidence; real evidence and scam context still warn");
+}
+
 globalThis.fetch = realFetch;
 console.log("\nAll offline pipeline tests passed.");
