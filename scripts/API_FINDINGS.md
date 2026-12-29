@@ -38,6 +38,18 @@ all morning, so entries below say whether a capability was confirmed or only blo
 - Reliability probe during a demand burst: 0/12 `26b` calls in 42 s (9 fast 503s, 2 × 15 s timeouts, 1 fast 503).
 - `thinkingConfig: { thinkingBudget: 0 }`: HTTP 400 on both models (unsupported, not a quota issue).
 
+## Rate limits observed (important for retries)
+
+- The free tier for Gemma 4 on the Gemini API is about **15 requests per minute per model
+  per project** (community measurements, Dec 2026; Google shows the exact numbers in AI Studio).
+  The two Gemma 4 models have separate buckets.
+- During heavy retry testing (dozens of calls per minute) we saw **HTTP 429 RESOURCE_EXHAUSTED**
+  on `gemma-4-26b-a4b-it`, while `gemma-4-31b-it` kept returning fast 503s. The 429 body carries a
+  `retryDelay` (often 16–53 s).
+- Conclusion: do **not** hammer the API. `callWithFallback` now pauses ~4–5 s after a 503,
+  honours the 429 `retryDelay` (capped at 30 s), and keeps the slow 31b fallback on its own
+  paced loop. The per-request budget is Phase A ≤ 18 s and Phase B ≤ 56 s total.
+
 ## Recommended constants for `lib/gemma.js`
 
 ```js

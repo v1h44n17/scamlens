@@ -33,9 +33,14 @@
 - **Thinking:** Gemma 4 returns `thought: true` parts; our parser ignores them.
   `thinkingConfig.thinkingBudget` is rejected with HTTP 400 ("not supported for this model").
 - **Retry tuning (deviation from a plain 1+1 fallback):** the API shows bursts of fast
-  HTTP 503 "high demand" errors. `callWithFallback` makes quick retry passes within a deadline
-  (Phase A ≈ 16 s, Phase B ≈ 50 s) and keeps 31b as fallback. We are tuning timeouts so a
-  hanging 31b call cannot eat the Phase B budget.
+  HTTP 503 "high demand" errors, and the free tier allows only ~15 requests/min per model
+  per project. Aggressive retries triggered **HTTP 429** on 26b with a `retryDelay`, so
+  `callWithFallback` now paces retries: ~4–5 s pause after a 503, honours 429 `retryDelay`
+  (capped 30 s), and runs the slow 31b fallback in parallel on its own paced loop so a
+  hanging 31b call cannot block 26b retries. Budgets: Phase A ≤ 18 s, Phase B ≤ 56 s total.
+- **First real end-to-end result (local):** SBI KYC sample screenshot → `SCAM`, risk 95,
+  check_url found `sbi-yono-kyc-verify.top` not registered + imitates SBI, report draft built;
+  took 31 s through several 503 retries on localhost.
 - **API key:** only in gitignored `.dev.vars` locally and as a Cloudflare Pages secret in
   production. Never printed, never committed.
 - **Cloudflare Pages project** could not be named `scamlens` (Cloudflare API `code 8000000`
