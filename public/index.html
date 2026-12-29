@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0d10">
+  <meta name="description" content="ScamLens checks a suspicious screenshot or message and tells you if it is a scam, with red flags, real safety checks and next steps. Powered by Gemma 4.">
+  <title>ScamLens — Check before you click, pay or reply</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='21' cy='21' r='13' fill='none' stroke='%235b9dff' stroke-width='4'/%3E%3Cpath d='M31 31L42 42' stroke='%235b9dff' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M15.5 21.5l4 4 7.5-8' fill='none' stroke='%2330a46c' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="page">
+    <header class="site-header">
+      <svg class="lens" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="lensGrad" x1="8" y1="8" x2="42" y2="42" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#5b9dff"/>
+            <stop offset="1" stop-color="#30a46c"/>
+          </linearGradient>
+        </defs>
+        <circle cx="21" cy="21" r="13" stroke="url(#lensGrad)" stroke-width="4" fill="rgba(91,157,255,0.12)"/>
+        <path d="M31 31 L42 42" stroke="url(#lensGrad)" stroke-width="5" stroke-linecap="round"/>
+        <path d="M15.5 21.5 L19.5 25.5 L27 17.5" stroke="#30a46c" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div>
+        <h1>ScamLens</h1>
+        <p class="tagline">Check before you click, pay or reply.</p>
+      </div>
+    </header>
+
+    <main>
+      <section class="card input-card" aria-label="Check a screenshot or message">
+        <div class="dropzone" id="dropzone" role="button" tabindex="0"
+             aria-label="Add a screenshot: click to choose a file, drag and drop, or paste with Ctrl+V or Cmd+V">
+          <div class="dropzone-hint" id="dropzone-hint">
+            <span class="dropzone-icon" aria-hidden="true">🖼️</span>
+            <span class="dropzone-title">Add a screenshot</span>
+            <span class="dropzone-sub">Tap to choose · drag &amp; drop · or Ctrl/Cmd+V to paste</span>
+          </div>
+          <div class="preview" id="preview" hidden>
+            <img id="preview-img" alt="Selected screenshot preview">
+            <span class="preview-change">Tap to change screenshot</span>
+            <button type="button" class="preview-remove" id="preview-remove" aria-label="Remove screenshot">✕</button>
+          </div>
+        </div>
+        <input type="file" id="file-input" accept="image/*" hidden>
+
+        <label class="sr-only" for="message-input">Message or context</label>
+        <textarea id="message-input" rows="4" maxlength="5000"
+          placeholder="Or paste the message, link or number here. You can also add context, e.g. 'buyer sent this payment screenshot'"></textarea>
+
+        <div class="input-row">
+          <div class="segmented" role="radiogroup" aria-label="Answer language">
+            <button type="button" class="seg-btn active" data-lang="en" role="radio" aria-checked="true">English</button>
+            <button type="button" class="seg-btn" data-lang="hi" role="radio" aria-checked="false">हिन्दी</button>
+            <button type="button" class="seg-btn" data-lang="gu" role="radio" aria-checked="false">ગુજરાતી</button>
+          </div>
+        </div>
+
+        <button type="button" class="primary-btn" id="check-btn">Check it</button>
+
+        <div class="samples">
+          <span class="samples-label" id="samples-label">Try a sample:</span>
+          <div class="sample-chips" id="sample-chips" role="group" aria-labelledby="samples-label"></div>
+        </div>
+      </section>
+
+      <section class="result-area" id="result-area" aria-live="polite"></section>
+    </main>
+
+    <footer class="site-footer">
+      <p id="footer-text">Powered by Gemma 4 via the Gemini API · Screenshots are never stored · Built at HACKCEMBER'26</p>
+    </footer>
+  </div>
+
+  <!-- Complaint draft modal -->
+  <div class="modal-overlay" id="report-modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="report-title">
+      <div class="modal-head">
+        <h2 id="report-title">Cybercrime complaint draft</h2>
+        <button type="button" class="icon-btn" id="report-close" aria-label="Close report">✕</button>
+      </div>
+      <p class="modal-hint">Copy this draft and paste it at cybercrime.gov.in, or read it out on the 1930 helpline.</p>
+      <textarea id="report-text" readonly rows="14" spellcheck="false" aria-label="Complaint draft"></textarea>
+      <div class="modal-actions">
+        <button type="button" class="primary-btn" id="report-copy">Copy draft</button>
+        <a class="secondary-btn" id="report-site" href="https://cybercrime.gov.in" target="_blank" rel="noopener">Open cybercrime.gov.in</a>
+        <a class="secondary-btn" href="tel:1930">Call 1930</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <noscript><p style="padding:16px;text-align:center">ScamLens needs JavaScript to analyse screenshots in your browser.</p></noscript>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
