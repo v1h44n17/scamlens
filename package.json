@@ -1,0 +1,12 @@
+{
+  "name": "scamlens",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ScamLens — check a suspicious screenshot or message before you click, pay or reply. Powered by Gemma 4 via the official Gemini API.",
+  "scripts": {
+    "dev": "wrangler pages dev public",
+    "deploy": "wrangler pages deploy public --project-name scamlens",
+    "test:gemma": "node scripts/test-gemma.mjs",
+    "test:tools": "node scripts/test-tools.mjs"
+  }
+}
