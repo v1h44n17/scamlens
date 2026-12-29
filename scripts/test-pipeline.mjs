@@ -181,11 +181,13 @@ const realFetch = globalThis.fetch;
   const { applyReceiptRules } = await import("../lib/validate.js");
   const v = (red_flags, extra = {}) => normaliseVerdict({ ...VERDICT, verdict: "SUSPICIOUS", risk_score: 50, payment_screenshot: true, red_flags, ...extra });
   const small = { flag: "Small amount used to test or lure", evidence: "₹10" };
-  const weak = [small, { flag: "Potential scam context", evidence: "₹10" }, { flag: "Masked phone number", evidence: "+91 •••••• 0942" }, { flag: "Never trust screenshots", evidence: "Completed" }];
+  const weak = [small, { flag: "Potential scam context", evidence: "₹10" }, { flag: "Masked phone number", evidence: "+91 •••••• 0942" }, { flag: "Never trust screenshots", evidence: "Completed" },
+    { flag: "Potential scam context", evidence: "The small amount of ₹10 is often used in 'test' transactions or to build trust before a larger scam." }];
   const safe = applyReceiptRules(v(weak), [], "");
   assert.deepEqual([safe.verdict, safe.scam_type, safe.red_flags.length], ["LIKELY_SAFE", "none", 0]);
   assert.match(safe.what_to_do[0], /bank or UPI app/);
-  for (const real of [{ flag: "Amount font looks edited", evidence: "₹5,000" }, { flag: "UPI reference is not 12 digits", evidence: "4821 9930 11" }, { flag: "Amounts do not match", evidence: "₹5,000 / ₹500" }]) {
+  for (const real of [{ flag: "Amount font looks edited", evidence: "₹5,000" }, { flag: "UPI reference is not 12 digits", evidence: "4821 9930 11" }, { flag: "Amounts do not match", evidence: "₹5,000 / ₹500" },
+    { flag: "Suspicious UPI ID", evidence: "The word refund is often used in scams" }, { flag: "Collect request", evidence: "Enter PIN to receive ₹10" }]) {
     const kept = applyReceiptRules(v([small, real]), [], "");
     assert.deepEqual([kept.verdict, kept.red_flags.length], ["SUSPICIOUS", 1], real.flag);
   }
