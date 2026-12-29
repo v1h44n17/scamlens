@@ -3,6 +3,7 @@
 import { SAMPLES, loadSampleImage } from "./samples.js";
 import { h, renderResult, showError } from "./render.js";
 import { compressImage } from "./image.js";
+import { loadSavedSample, SAMPLE_TIMEOUT_MS, SAMPLE_BUSY_MESSAGE } from "./saved.js";
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -89,9 +90,12 @@ function showLoading() {
   const items = labels.map((label) => h("li", { class: "step" }, [
     h("span", { class: "step-dot", "aria-hidden": "true" }), h("span", { text: label }),
   ]));
+  const busyNote = h("p", { class: "busy-note", role: "status", text: "Gemma is busy, retrying…" });
+  busyNote.hidden = true;
   els.resultArea.replaceChildren(h("div", { class: "card loading-card" }, [
     h("p", { class: "section-title", text: "Analysing" }),
     h("ul", { class: "steps" }, items),
+    busyNote,
   ]));
   const activate = (idx) => items.forEach((li, i) => {
     li.classList.toggle("done", i < idx);
@@ -101,6 +105,7 @@ function showLoading() {
   activate(0);
   state.timers.push(setTimeout(() => activate(1), 3000));
   state.timers.push(setTimeout(() => activate(2), 9000));
+  state.timers.push(setTimeout(() => { busyNote.hidden = false; }, 15000));
 }
 
 // --- report modal ---------------------------------------------------------------------------
@@ -133,11 +138,19 @@ async function runQuery(query) {
   state.loading = true;
   setBusy(true);
   showLoading();
+  // Built-in samples only: after 25 s switch to the saved result, if there is one.
+  // Without a saved result the live request simply keeps running, like a user upload.
+  const controller = new AbortController();
+  const savedPromise = query.sample ? loadSavedSample(query.sample, query.lang) : null;
+  if (savedPromise) {
+    state.timers.push(setTimeout(async () => { if (await savedPromise) controller.abort(); }, SAMPLE_TIMEOUT_MS));
+  }
   try {
     const body = { text: query.text, lang: query.lang };
     if (query.image) { body.image = query.image.base64; body.mimeType = query.image.mimeType; }
     const res = await fetch("/api/analyze", {
       method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body),
+      signal: controller.signal,
     });
     let data = null;
     try { data = await res.json(); } catch { data = null; }
@@ -150,6 +163,14 @@ async function runQuery(query) {
     if (data.model) setFooterModel(data.model);
   } catch (err) {
     clearTimers();
+    const saved = await savedPromise;
+    if (saved) {
+      state.report = typeof saved.data.report === "string" ? saved.data.report : "";
+      renderResult(saved.data, saved.lang, els.resultArea, { openReport, resetForm }, SAMPLE_BUSY_MESSAGE);
+      if (saved.data.model) setFooterModel(saved.data.model);
+      if (saved.lang !== query.lang) showToast("This saved result is available in English only");
+      return;
+    }
     const raw = err && err.message ? String(err.message) : "";
     const message = (!raw || /failed to fetch|networkerror|load failed/i.test(raw))
       ? "Couldn't reach ScamLens. Check your internet connection and try again."
@@ -191,7 +212,7 @@ async function runSample(sample) {
   }
   setImage(image);
   els.message.value = sample.context;
-  await runQuery({ text: sample.context, lang: state.lang, image });
+  await runQuery({ text: sample.context, lang: state.lang, image, sample });
 }
 
 function resetForm() {

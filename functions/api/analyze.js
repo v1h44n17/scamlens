@@ -55,7 +55,10 @@ export async function onRequestPost({ request, env }) {
 
     if (!result.ok) {
       console.log(JSON.stringify({ event: "analyze", ok: false, reason: "upstream", elapsedMs: result.elapsedMs, attempts }));
-      return json({ ok: false, error: BUSY_MESSAGE }, 502);
+      // Status counts only (e.g. {"503":9,"timeout":1}) so an outage can be told apart from a bug.
+      const upstream = {};
+      for (const t of result.trace || []) { const k = String(t.status || t.reason); upstream[k] = (upstream[k] || 0) + 1; }
+      return json({ ok: false, error: BUSY_MESSAGE, upstream }, 502);
     }
 
     const report = buildReport(result.verdict, result.checks);

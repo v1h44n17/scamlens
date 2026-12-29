@@ -18,7 +18,8 @@ all morning, so entries below say whether a capability was confirmed or only blo
 | 3. Function calling (call + follow-up) | works: `functionCall` part returned, follow-up answer OK (~2.2–2.8 s) | works, ~31–62 s; often 503 |
 | 4. JSON output | `mimeOnly` (`responseMimeType: "application/json"` + schema in prompt) returned a full valid verdict object; `promptOnly` also works (```json fences) | `mimeOnly` worked (~64.5 s); `promptOnly` worked (~61.6 s, fences) |
 | 5. Thought parts (`thought: true`) | present; ignored by our parser | present; ignored by our parser |
-| 6. `thinkingConfig.thinkingBudget` | **HTTP 400** `INVALID_ARGUMENT`: "Thinking budget is not supported for this model." | same HTTP 400 |
+| 6. `thinkingConfig.thinkingLevel: "minimal"` | **works, used.** Same Phase B prompt: 35.2 s with 1147 thought tokens by default, ~11 s with none on `minimal` | works (60.4 s) |
+| 7. `thinkingConfig.thinkingBudget` | **HTTP 400** `INVALID_ARGUMENT`: "Thinking budget is not supported for this model." | same HTTP 400 |
 
 ## JSON mode details
 
@@ -48,7 +49,10 @@ all morning, so entries below say whether a capability was confirmed or only blo
   `retryDelay` (often 16–53 s).
 - Conclusion: do **not** hammer the API. `callWithFallback` now pauses ~4–5 s after a 503,
   honours the 429 `retryDelay` (capped at 30 s), and keeps the slow 31b fallback on its own
-  paced loop. The per-request budget is Phase A ≤ 18 s and Phase B ≤ 56 s total.
+  paced loop. The per-request budget is Phase A ≤ 20 s and 85 s in total.
+- **Fast 503 = rejected, hanging = accepted (usually).** A 26b call that hung for 35.2 s returned a full
+  verdict; the earlier 18 s per-attempt timeout was aborting calls like that. (31b sometimes
+  hangs ~60 s and still ends in 503.) Hanging calls are now kept and hedged with a second call.
 
 ## Recommended constants for `lib/gemma.js`
 

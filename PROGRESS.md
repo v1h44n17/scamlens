@@ -14,6 +14,7 @@
 | 2 | Full UI + demo samples | `v0.2.0` | Done |
 | 3 | Tools + function calling | `v0.3.0` | Done |
 | 4 | Report, share, languages, polish | `v0.4.0` | Done |
+| 4.5 | Demo reliability: live 200s, saved sample results, busy notice | `v0.5.0` | In progress |
 | 5 | README, final checks, final deploy | `v1.0.0` | Not started |
 
 ## Decisions & notes
@@ -37,7 +38,7 @@
   per project. Aggressive retries triggered **HTTP 429** on 26b with a `retryDelay`, so
   `callWithFallback` now paces retries: ~4–5 s pause after a 503, honours 429 `retryDelay`
   (capped 30 s), and runs the slow 31b fallback in parallel on its own paced loop so a
-  hanging 31b call cannot block 26b retries. Budgets: Phase A ≤ 18 s, Phase B ≤ 56 s total.
+  hanging 31b call cannot block 26b retries. (Budgets were changed in v0.5.0, see below.)
 - **First real end-to-end results:**
   - SBI KYC sample screenshot (local browser) → `SCAM`, risk 95, `check_url` found
     `sbi-yono-kyc-verify.top` not registered + imitates SBI, report draft built (31 s).
@@ -53,6 +54,19 @@
   proves primary 404 falls back to `gemma-4-31b-it`, guardrails upgrade LIKELY_SAFE on strong
   risk, bad values clamp, and the complaint report builds. Real `functionCall` parts were
   also observed from both models in Milestone 0.
+- **v0.5.0 demo reliability:**
+  - Production returned 502 on every live check until 06:24 UTC. A new `upstream` status count
+    in the 502 body showed only 503s and timeouts, so Cloudflare and the secret were fine.
+  - Part of it was our own doing: the 18 s per-attempt timeout aborted calls the API had accepted
+    (one full verdict took 35.2 s). Hanging calls now stay alive and are hedged; total budget 85 s.
+  - `thinkingLevel: "minimal"` cut the same Phase B call from 35.2 s to ~11 s.
+  - Links/UPI IDs/phones first seen in the Phase B verdict are now checked too. Before, a
+    screenshot got no checks at all if Phase A failed.
+  - First live 200s: SBI text → SCAM 98 in 13.9 s; sample 1 screenshot → SCAM 95 in 35.5 s.
+  - Saved real live responses for the samples in `public/samples/results/`; shown only when a
+    SAMPLE request fails or passes 25 s, with the amber banner. "Gemma is busy, retrying…" shows
+    after 15 s. Verified in the browser with mocked responses, including that user uploads never
+    request a saved file. A sample without a saved file in the chosen language uses English.
 - **M4 polish verified:**
   - WhatsApp share is verdict- and language-aware (English/Hindi/Gujarati prefixes and
     tails; safe messages do not say "Scam alert"). Checked via mocked `/api/analyze`
@@ -99,8 +113,8 @@
 
 - Gemini API intermittently returns fast 503 "high demand" errors for both Gemma 4 models
   for minutes at a time. Retries are paced (503 pauses, 429 retryDelay, parallel 31b
-  fallback) and succeed when a window opens; live SBI-SMS verification during a storm
-  returned the friendly 502 "busy" message after 56 s.
+  fallback, hedged slow calls) for up to 85 s, but a long outage still ends in the friendly
+  502 "busy" message for user uploads. Samples fall back to their saved results.
 - `npm run deploy` publishes `public/` + `functions/` + bundled `lib/`. Cloudflare project
   create for the name `scamlens` failed with API error 8000000; using `scamlens-vp`.
 

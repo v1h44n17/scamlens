@@ -118,10 +118,11 @@ function buildShareText(v, lang) {
   return `${t.prefix[verdict]}: ${String(v.summary || "").trim()} ${tail}`.trim();
 }
 
-export function renderResult(data, lang, root, actions) {
+export function renderResult(data, lang, root, actions, bannerText) {
   const v = data.verdict || {};
   const meta = VERDICTS[v.verdict] || VERDICTS.SUSPICIOUS;
   const score = Math.max(0, Math.min(100, Math.round(Number(v.risk_score) || 0)));
+  const banner = bannerText ? h("div", { class: "saved-banner", role: "status", text: bannerText }) : null;
   const card = h("div", { class: "card result-card" });
 
   // 1. Verdict badge, 2. risk meter, 3. summary
@@ -179,10 +180,13 @@ export function renderResult(data, lang, root, actions) {
     h("button", { type: "button", class: "secondary-btn", text: "Check another", onclick: actions.resetForm }),
   ]));
   const seconds = Math.max(0.1, (Number(data.elapsedMs) || 0) / 1000).toFixed(1);
-  card.append(h("p", { class: "model-note", text: `Checked with ${data.model || "Gemma 4"} in ${seconds} s. Screenshots and messages are never stored.` }));
+  const note = banner
+    ? `Saved Gemma 4 result from earlier today (${data.model || "Gemma 4"}). Screenshots and messages are never stored.`
+    : `Checked with ${data.model || "Gemma 4"} in ${seconds} s. Screenshots and messages are never stored.`;
+  card.append(h("p", { class: "model-note", text: note }));
 
-  root.replaceChildren(card);
-  try { card.scrollIntoView({ behavior: "smooth", block: "start" }); } catch { /* older browsers */ }
+  root.replaceChildren(...(banner ? [banner] : []), card);
+  try { (banner || card).scrollIntoView({ behavior: "smooth", block: "start" }); } catch { /* older browsers */ }
 }
 
 export function showError(title, message, onRetry, root) {

@@ -292,6 +292,20 @@ textarea::placeholder { color: #7b828c; }
 }
 .step.active .step-dot { border-color: var(--accent); border-top-color: transparent; animation: spin .8s linear infinite; }
 .step.done .step-dot { border-color: var(--safe); background: rgba(48, 164, 108, .18); color: var(--safe); animation: none; }
+.busy-note { margin: 0; color: var(--suspicious); font-size: 14.5px; font-weight: 600; }
+
+/* Saved sample-result banner (amber) */
+.saved-banner {
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--suspicious);
+  background: rgba(245, 165, 36, .14);
+  color: #ffd99a;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {
   .step.active .step-dot { animation: none; border-color: var(--accent); }

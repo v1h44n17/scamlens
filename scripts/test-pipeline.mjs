@@ -91,5 +91,29 @@ const realFetch = globalThis.fetch;
   console.log("ok 3 — guardrail upgrades LIKELY_SAFE on strong risk; bad JSON values clamped; report builds");
 }
 
+// --- Test 4: hanging primary call is kept, hedged, and still wins; Phase B entities checked ---
+{
+  let phaseB = 0, aborted = 0;
+  globalThis.fetch = (url, opts) => {
+    const body = JSON.parse(opts.body);
+    assert.equal(body.generationConfig.thinkingConfig.thinkingLevel, "minimal");
+    if (!String(url).includes("generativelanguage")) throw new Error("unexpected host");
+    if (body.tools) return Promise.resolve(new Response("{}", { status: 400 })); // Phase A unavailable
+    if (String(url).includes("31b")) return Promise.resolve(new Response("{}", { status: 503 }));
+    phaseB++;
+    const mine = phaseB;
+    return new Promise((resolve, reject) => {
+      opts.signal.addEventListener("abort", () => { aborted++; reject(new Error("aborted")); }, { once: true });
+      if (mine === 1) setTimeout(() => resolve(okJson([{ text: JSON.stringify(VERDICT) }])), 9000);
+    });
+  };
+  const r = await analyzeWithGemma({ apiKey: "test", image: "aGk=", mimeType: "image/jpeg", text: "", lang: "en" });
+  assert.equal(r.ok, true);
+  assert.equal(phaseB, 2, "a second primary call was started next to the hanging one");
+  assert.ok(aborted >= 1, "the losing call was aborted");
+  assert.deepEqual(r.checks.map((c) => c.tool), ["check_upi_id"], "entity from the verdict was checked");
+  console.log("ok 4 — hanging call kept and hedged; Phase B entities get real checks");
+}
+
 globalThis.fetch = realFetch;
 console.log("\nAll offline pipeline tests passed.");

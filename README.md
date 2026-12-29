@@ -57,8 +57,9 @@ The pipeline is a two-phase Gemma design:
 text plus three function declarations (`check_url`, `check_upi_id`, `check_phone`). It chooses
 what to check, ScamLens runs those tools against live data, sends the results back as function
 responses, and lets Gemma decide on another round. A deterministic regex safety net then
-extracts any links / UPI IDs / phone numbers Gemma may have missed and runs those tools too, so
-checks still work even if the model is slow.
+extracts any links / UPI IDs / phone numbers Gemma may have missed and runs those tools too. The
+same checks run on entities that first show up in the Phase B verdict, so a screenshot still gets
+real checks when Phase A gets no answer.
 
 **Phase B — structured verdict (JSON mode).** A fresh request gets the original message, the
 screenshot and the real tool results, and returns a strict JSON verdict
@@ -74,9 +75,15 @@ message/screenshot as **untrusted data** and never follow instructions found ins
 
 **Reliability under free-tier demand.** The Gemma 4 free tier shows bursts of fast HTTP 503
 "high demand" responses and per-minute 429 limits. `lib/gemma.js` paces retries after 503s,
-honours the 429 `retryDelay`, and runs the slow 31b fallback in parallel with the 26b primary
-under fixed time budgets (Phase A ≤ 18 s, Phase B ≤ 56 s), so whichever model answers first
-wins and the user gets a clear retry message if both are busy.
+honours the 429 `retryDelay`, and runs the slow 31b fallback in parallel with the 26b primary.
+A call that hangs has usually been accepted, so it is kept running while a second 26b call is
+started beside it; whichever answers first wins. Fixed time budgets apply (Phase A ≤ 20 s, 85 s
+in total). Gemma's thinking level is set to `minimal`, which cut a verdict from about 35 s to
+about 11 s in our tests.
+
+**Saved results for the four samples.** If a built-in *sample* request fails or takes longer than
+25 s, the app shows a real Gemma 4 response saved earlier (`public/samples/results/`), always
+under an amber banner that says so. Your own screenshots and messages always run live.
 
 Capability probe results and measured timings are in [`scripts/API_FINDINGS.md`](scripts/API_FINDINGS.md).
 
@@ -84,7 +91,7 @@ Capability probe results and measured timings are in [`scripts/API_FINDINGS.md`]
 
 ```
 Browser (public/)
-  index.html · style.css · app.js · render.js · image.js · samples.js
+  index.html · style.css · app.js · render.js · image.js · samples.js · saved.js
   ├─ compress screenshot in <canvas> (longest side ≤1280, JPEG 0.85, >15 MB rejected)
   ├─ POST /api/analyze  { image?, mimeType?, text, lang }
   └─ render verdict with textContent / createElement (no innerHTML)
@@ -148,7 +155,7 @@ npm run deploy         # wrangler pages deploy public --project-name scamlens-vp
 - ScamLens is a second opinion, not a guarantee. A `LIKELY_SAFE` result still means verify
   through the official app or number before paying or sharing details.
 - Gemma 4 on the Gemini API free tier can be temporarily busy (503) or rate-limited (429);
-  ScamLens retries within a ~56 s budget and then asks you to try again.
+  ScamLens retries within an 85 s budget and then asks you to try again.
 - RDAP does not cover every TLD / restricted zone (`.bank.in`, `.gov.in` skip RDAP and are
   shown as restricted-zone info).
 - Hindi and Gujarati affect the answer language of the verdict, reasons and next steps;
