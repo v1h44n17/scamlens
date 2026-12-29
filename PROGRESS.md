@@ -17,6 +17,7 @@
 | 4.5 | Demo reliability: live 200s, saved sample results, busy notice | `v0.5.0` | Done |
 | 5 | README, final checks, final deploy | `v1.0.0` | Done |
 | 6 | UI/UX polish (branch `ui-polish`) | `v1.1.0` | Done |
+| 7 | Design v2 + complaint report fix | `v1.2.0` | Done |
 
 ## Decisions & notes
 
@@ -151,3 +152,17 @@
   hostile model output, reduced motion, text contrast (4.5:1 or better).
 - README and `og.png` show the new result card. The trust chip says "We don't store anything", and the
   README states that content is sent to Google's Gemini API and may be used by Google on the free tier.
+
+## Design v2 + report fix (`v1.2.0`)
+
+- **Design (`public/` only):** 1.25 type scale and 4-64px spacing as CSS variables, one blue accent (red/amber/
+  green only as status colours in results), 12/8/4-column grid with a sticky side panel from 1024px,
+  staggered reveal, CSS scroll-driven effects behind `@supports`, WebGL hero band (`hero.js`, 114 lines).
+- **Shader cost:** 30 fps, DPR capped at 1.5, about 2% main thread on the dev Mac. Pauses off-screen and in hidden
+  tabs; CSS gradient without WebGL, after context loss, or with reduced motion. Text contrast 9.9:1 or better.
+- **Report bug fixed:** Gemma once checked `cybercrime.gov.in`, which was not in the message, and the draft listed it
+  under "Suspicious links". Official domains (`.gov.in`, `.bank.in`, listed brands) are now left out of the links
+  and red flags in the draft. Still reported: official links that redirect elsewhere, and Google Forms /
+  Sites / Drive links, because anyone can publish there. Covered by pipeline test 6.
+- Preview deployments now have their own `GEMINI_API_KEY` secret, so live checks work there too.
+- Tested in Chrome only (320-1440px).

@@ -91,9 +91,10 @@ Capability probe results and measured timings are in [`scripts/API_FINDINGS.md`]
 
 ```
 Browser (public/)
-  index.html (markup + SVG icon sprite) · style.css · result.css
+  index.html (markup + SVG icon sprite) · style.css · result.css · motion.css
   app.js (state, events, API) · loading.js · render.js (result card) · checks.js · report.js
   dom.js (DOM helpers) · image.js · samples.js · saved.js
+  hero.js (decorative WebGL band; falls back to a CSS gradient)
   ├─ compress screenshot in <canvas> (longest side ≤1280, JPEG 0.85, >15 MB rejected)
   ├─ POST /api/analyze  { image?, mimeType?, text, lang }
   └─ render verdict with textContent / createElement (no innerHTML)
@@ -107,7 +108,7 @@ lib/
   prompt.js   system prompt (prompt-injection rules), instructions, verdict schema
   tools.js    check_url (RDAP, look-alikes), check_upi_id, check_phone, entity regexes
   validate.js normalise model JSON + guardrails
-  report.js   plain-text cybercrime complaint draft
+  report.js   plain-text cybercrime complaint draft (never lists official domains as suspicious)
 ```
 
 ## Security & privacy

@@ -129,5 +129,30 @@ const realFetch = globalThis.fetch;
   console.log("ok 5 — TLDs without RDAP are not reported as unregistered");
 }
 
+// --- Test 6: official domains are never reported as suspicious; everything else still is ---
+{
+  const check = (url, hostname) => ({ tool: "check_url", input: { url }, result: { status: "ok", hostname, registered_domain: hostname } });
+  const official = ["cybercrime.gov.in", "https://sbi.bank.in/kyc", "https://www.onlinesbi.sbi", "https://www.amazon.in/orders"];
+  const bad = ["http://sbi-yono-kyc-verify.top/login", "https://sbi.co.in.verify.top/x", "https://sbi.co.in@evil.top/", "https://docs.google.com/forms/d/1", "notgov.in"];
+  const urls = [...official, ...bad, "https://x.gov.in/go?u=1"];
+  const report = buildReport({
+    ...VERDICT, entities: { ...VERDICT.entities, urls },
+    red_flags: [
+      { flag: "Suspicious phishing link", evidence: "visit cybercrime.gov.in today" },
+      { flag: "Unknown contact", evidence: "https://sbi.bank.in/kyc" },
+      { flag: "Asks for OTP", evidence: "Share your OTP to unlock sbi.co.in" },
+      { flag: "Fake domain", evidence: "sbi-yono-kyc-verify.top is not sbi.co.in" },
+    ],
+  }, [check("cybercrime.gov.in", "cybercrime.gov.in"), check("https://x.gov.in/go?u=1", "evil.top"), check("sbi-kyc.top", "sbi-kyc.top")]);
+  const links = report.split("\n").find((l) => l.startsWith("Suspicious links:"));
+  for (const u of official) assert.ok(!links.includes(u), `official, not listed: ${u}`);
+  for (const u of [...bad, "https://x.gov.in/go?u=1", "sbi-kyc.top"]) assert.ok(links.includes(u), `still listed: ${u}`);
+  const flags = report.slice(report.indexOf("Key red flags:"), report.indexOf("Money lost:"));
+  assert.ok(!/cybercrime\.gov\.in|sbi\.bank\.in/.test(flags));
+  assert.ok(flags.includes("Asks for OTP") && flags.includes("Fake domain"));
+  assert.ok(buildReport({ ...VERDICT, red_flags: [] }, [check("cybercrime.gov.in", "cybercrime.gov.in")]).includes("Suspicious links: None"));
+  console.log("ok 6 — official domains never reported as suspicious links or red flags");
+}
+
 globalThis.fetch = realFetch;
 console.log("\nAll offline pipeline tests passed.");
