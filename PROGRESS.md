@@ -66,7 +66,7 @@
   model name comes from `/api/health` and updates from each `/api/analyze` response.
 - **Cloudflare Pages project** could not be named `scamlens` (Cloudflare API `code 8000000`
   unknown error on project create), so the project is `scamlens-vp` → https://scamlens-vp.pages.dev
-  (URL to be confirmed after first deploy).
+  (deployed and verified; `/api/health` live returns both Gemma 4 model names).
 - Look-alike domain check uses Levenshtein distance 1–2 (not 0) on brand labels ≥ 4 chars, so
   official domains like `google.co.in` are not falsely flagged; RDAP is skipped for restricted
   `.bank.in` / `.gov.in` zones (reports `lookup_failed`, not `not_found`).
@@ -79,9 +79,8 @@
   for minutes at a time. Retries are paced (503 pauses, 429 retryDelay, parallel 31b
   fallback) and succeed when a window opens; live SBI-SMS verification during a storm
   returned the friendly 502 "busy" message after 56 s.
-- `npm run deploy` publishes `public/` + `functions/` + bundled `lib/`.
-- Cloudflare project create for the name `scamlens` failed with API error 8000000; using
-  `scamlens-vp`.
+- `npm run deploy` publishes `public/` + `functions/` + bundled `lib/`. Cloudflare project
+  create for the name `scamlens` failed with API error 8000000; using `scamlens-vp`.
 
 ## What's left
 
