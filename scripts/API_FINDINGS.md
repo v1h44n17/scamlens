@@ -1,63 +1,61 @@
 # Gemma 4 API findings (Milestone 0)
 
-Generated: 2026-12-29T04:39:45.180Z by `scripts/test-gemma.mjs`
+Tested on **29 Dec 2026 (UTC)** against the official Gemini API:
 
-Endpoint: `https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent` with `x-goog-api-key`.
+`POST https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent`
+with header `x-goog-api-key` (plain `fetch`, no SDK).
+
+Sources: repeated runs of `scripts/test-gemma.mjs` plus targeted probes during the session.
+The API had frequent **fast HTTP 503 "model is currently experiencing high demand"** bursts
+all morning, so entries below say whether a capability was confirmed or only blocked by 503s.
 
 ## Summary
 
-| Check | gemma-4-31b-it | gemma-4-26b-a4b-it |
+| Capability | `gemma-4-26b-a4b-it` (chosen primary) | `gemma-4-31b-it` (fallback) |
 |---|---|---|
-| 1. Plain text | **FAILS** — HTTP 503: This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later. | works, 11729 ms |
-| 2. Image input | skipped | **FAILS** — HTTP 503: This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later. |
-| 3. Function calling (call + follow-up) | **FAILS** — HTTP 503: This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later. | call OK (2806 ms), follow-up OK |
-| 4. JSON mode | `promptOnly` | `promptOnly` |
-| 5. Thought parts (`thought: true`) | none seen | present (ignored by our parser) |
+| 1. Plain text | works, ~2.4–11.7 s (multiple successes) | works, ~24.7–42 s; often 503 |
+| 2. Image input | works — real Phase A tool call on a KYC SMS screenshot took 12.0 s; separate image probe was 503-limited | works in early probe (very slow, 31–62 s); often 503 |
+| 3. Function calling (call + follow-up) | works: `functionCall` part returned, follow-up answer OK (~2.2–2.8 s) | works, ~31–62 s; often 503 |
+| 4. JSON output | `mimeOnly` (`responseMimeType: "application/json"` + schema in prompt) returned a full valid verdict object; `promptOnly` also works (```json fences) | `mimeOnly` worked (~64.5 s); `promptOnly` worked (~61.6 s, fences) |
+| 5. Thought parts (`thought: true`) | present; ignored by our parser | present; ignored by our parser |
+| 6. `thinkingConfig.thinkingBudget` | **HTTP 400** `INVALID_ARGUMENT`: "Thinking budget is not supported for this model." | same HTTP 400 |
 
-## Structured JSON attempts (in order)
+## JSON mode details
 
-### gemma-4-31b-it
+| Mode | Result |
+|---|---|
+| `responseMimeType: "application/json"` + full verdict schema in the prompt (`mimeOnly`) | **Used.** Full Phase B prompt returned a parsed JSON verdict (9/9 required keys, verdict `SCAM`, risk 98) in one probe; small-schema prompts were not always strict JSON, so Phase B also instructs "Return only the JSON object" and the parser falls back to the `{...}` substring + one retry. |
+| Plain prompt with schema (`promptOnly`) | Works on both models (often wrapped in ```json fences, handled by `parseJsonLoose`). Used as the fallback in `lib/gemma.js` if `mimeOnly` parsing fails. |
+| `responseJsonSchema` / `responseSchema` | Accepted by the API for a tiny schema (`{"verdict":"SCAM"}` at ~8–9 s), but with the full verdict schema requests did not return within 60 s. Not used. |
 
-| Mode | HTTP | Parsed JSON | Time | Error / notes |
-|---|---|---|---|---|
-| `jsonSchema` (responseMimeType + responseJsonSchema) | fail | no | 625 ms | HTTP 503: This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later. |
-| `schema` (responseMimeType + responseSchema) | fail | no | 20058 ms | HTTP 503: This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later. |
-| `mimeOnly` (responseMimeType only) | fail | no | 787 ms | HTTP 503: This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later. |
-| `promptOnly` (plain prompt only) | OK | yes | 61592 ms | — |
+## Raw observations (samples)
 
-### gemma-4-26b-a4b-it
-
-| Mode | HTTP | Parsed JSON | Time | Error / notes |
-|---|---|---|---|---|
-| `jsonSchema` (responseMimeType + responseJsonSchema) | fail | no | 550 ms | HTTP 503: This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later. |
-| `schema` (responseMimeType + responseSchema) | fail | no | 732 ms | HTTP 503: This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later. |
-| `mimeOnly` (responseMimeType only) | fail | no | 807 ms | HTTP 503: This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later. |
-| `promptOnly` (plain prompt only) | fail | no | 999 ms | HTTP 503: This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later. |
-
-## Raw outputs (truncated)
-
-### gemma-4-31b-it
-
-- Plain text → failed: HTTP 503: This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.
-- Image → skipped: no scripts/test.jpg or scripts/test.png — drop any screenshot there and re-run
-- Function call parts → none
-- JSON (promptOnly) → valid JSON: ````json { "verdict": "SCAM", "risk_score": 100, "scam_type": "bank_kyc", "summary": "This is a phishing scam designed to steal your SBI banking credentials by creating a fake sense of urgency regardin…`
-
-### gemma-4-26b-a4b-it
-
-- Plain text → "Do not click the link; instead, verify your KYC status only through your bank's official app or by visiting a branch in person."
-- Image → failed: HTTP 503: This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.
-- Function call parts → `[{"name":"get_time","args":{},"id":"call_16599228232740666833"}]`; follow-up → "The current time is 4:39 AM on December 29, 2026 (UTC)."
-- JSON (promptOnly) → failed
+- `26b` plain + `temperature: 0.2`: 8433 ms, thought part (333 thought tokens) + JSON answer.
+- `26b` `mimeOnly`: 9796 ms, thought part + strict JSON answer.
+- `26b` function calling: `functionCall` part with `id`, follow-up answer ~2.2 s.
+- `31b` plain: 24690 ms after 2 fast 503 retries; `mimeOnly`: 64546 ms after 5 fast 503 retries.
+- Full Phase B probe (`26b`, `mimeOnly`): HTTP 200 after 7 attempts in 48.4 s, strict JSON parsed.
+- Reliability probe during a demand burst: 0/12 `26b` calls in 42 s (9 fast 503s, 2 × 15 s timeouts, 1 fast 503).
+- `thinkingConfig: { thinkingBudget: 0 }`: HTTP 400 on both models (unsupported, not a quota issue).
 
 ## Recommended constants for `lib/gemma.js`
 
 ```js
 const PRIMARY_MODEL = "gemma-4-26b-a4b-it";
 const FALLBACK_MODEL = "gemma-4-31b-it";
-const JSON_MODE = "promptOnly"; // one of: jsonSchema | schema | mimeOnly | promptOnly
+const JSON_MODE = "mimeOnly"; // one of: jsonSchema | schema | mimeOnly | promptOnly
 ```
 
-Function calling works — use the Phase A tool loop.
+- **Function calling works** — Phase A uses Gemma's real tool-calling loop.
+- **31b is too slow to be the primary** (25–65 s when it succeeds, often 503), so 26b is primary
+  and 31b is the fallback. In `callWithFallback` the fallback request runs in parallel with
+  fast primary retries so a hanging 31b call cannot block retries on 26b.
 
-JSON_MODE works on both models: no mode worked on both; using the primary model's best mode.
+## Rerunning the capability test
+
+```bash
+npm run test:gemma   # reads GEMINI_API_KEY from .dev.vars, writes scripts/API_FINDINGS.md
+```
+
+Because of the 503 bursts the script can report "not tested — HTTP 503 high demand" for
+individual checks; rerun when the API is calmer for a complete table.

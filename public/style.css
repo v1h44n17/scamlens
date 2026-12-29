@@ -321,7 +321,7 @@ textarea::placeholder { color: #7b828c; }
   border: 1px solid #39414e; background: #1c2129; color: var(--text); font-size: 16px; cursor: pointer;
 }
 .modal-hint { margin: 0; color: var(--muted); font-size: 14px; }
-#report-text { min-height: 300px; font-size: 13.5px; line-height: 1.5; white-space: pre; overflow-wrap: normal; overflow-x: auto; }
+#report-text { min-height: 300px; font-size: 13.5px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 .modal-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .modal-actions .primary-btn { flex: 1 1 140px; width: auto; min-height: 48px; font-size: 15.5px; }
 .toast {

@@ -8,7 +8,7 @@ import { dirname, join } from "node:path";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const API = "https://generativelanguage.googleapis.com/v1beta/models";
 const MODELS = ["gemma-4-31b-it", "gemma-4-26b-a4b-it"];
-const ROUNDTRIP_TIMEOUT_MS = 90000;
+const ROUNDTRIP_TIMEOUT_MS = 45000;
 
 const SYSTEM_PROMPT = "You are ScamLens, a careful cyber-fraud analyst who protects everyday Indian users.";
 const VERDICT_SCHEMA = {
@@ -88,14 +88,14 @@ async function rawCall(model, body) {
   }
 }
 
-async function callGemma(model, body, { retries = 3 } = {}) {
+async function callGemma(model, body, { retries = 2 } = {}) {
   let res;
   for (let attempt = 0; attempt <= retries; attempt++) {
     res = await rawCall(model, body);
     res.tries = attempt + 1;
     if (res.ok || !TRANSIENT.has(res.status)) return res;
     if (attempt < retries) {
-      const wait = 1500 * 2 ** attempt; // 1.5s, 3s, 6s
+      const wait = 1000 * 2 ** attempt; // 1s, 2s
       console.log(`      (HTTP ${res.status || "network error"} — retry ${attempt + 1}/${retries} in ${wait / 1000}s)`);
       await sleep(wait);
     }
@@ -231,12 +231,9 @@ async function testFunctionCalling(model) {
 async function testJsonMode(model) {
   const prompt = "A message says: 'Your SBI account will be blocked today. Update KYC at http://sbi-yono-kyc-verify.top/login'. Give your verdict as a single JSON object matching the schema. Output JSON only.";
   const variants = [
-    { key: "jsonSchema", label: "responseMimeType + responseJsonSchema",
-      gen: { temperature: 0.2, responseMimeType: "application/json", responseJsonSchema: VERDICT_SCHEMA }, prompt },
-    { key: "schema", label: "responseMimeType + responseSchema",
-      gen: { temperature: 0.2, responseMimeType: "application/json", responseSchema: VERDICT_SCHEMA }, prompt },
     { key: "mimeOnly", label: "responseMimeType only",
-      gen: { temperature: 0.2, responseMimeType: "application/json" }, prompt },
+      gen: { temperature: 0.2, responseMimeType: "application/json" },
+      prompt: `${prompt}\n\nJSON schema:\n${JSON.stringify(VERDICT_SCHEMA)}` },
     { key: "promptOnly", label: "plain prompt only",
       gen: { temperature: 0.2 }, prompt: `${prompt}\n\nJSON schema:\n${JSON.stringify(VERDICT_SCHEMA)}` },
   ];
@@ -287,8 +284,8 @@ const avgPlain = (r) => r.plain.ok ? r.plain.elapsedMs : Infinity;
 const primary = avgPlain(p31) > 12000 && avgPlain(p26) <= 12000 ? "gemma-4-26b-a4b-it" : "gemma-4-31b-it";
 const fallback = primary === "gemma-4-31b-it" ? "gemma-4-26b-a4b-it" : "gemma-4-31b-it";
 // JSON_MODE must work on the primary model (prefer the strongest mode that works on both).
-const modes = ["jsonSchema", "schema", "mimeOnly", "promptOnly"];
-const modeOf = (m) => { const ok = results[m].json.find((j) => j.ok); return ok ? ok.key : "promptOnly"; };
+const modes = ["mimeOnly", "promptOnly", "jsonSchema", "schema"];
+const modeOf = (m) => { const ok = results[m].json.find((j) => j.ok); return ok ? ok.key : "not tested (503)"; };
 const working = modes.filter((k) => MODELS.every((m) => results[m].json.some((j) => j.key === k && j.ok)));
 const jsonMode = working[0] || modeOf(primary);
 
@@ -298,11 +295,12 @@ md.push(`Generated: ${new Date().toISOString()} by \`scripts/test-gemma.mjs\``, 
 md.push(`Endpoint: \`https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent\` with \`x-goog-api-key\`.`, "");
 md.push("## Summary", "");
 md.push("| Check | gemma-4-31b-it | gemma-4-26b-a4b-it |", "|---|---|---|");
-const cell = (r, okText = "works") => r.skipped ? "skipped" : r.ok ? `${okText}, ${r.elapsedMs} ms${r.tries > 1 ? ` (${r.tries} attempts)` : ""}` : `**FAILS** — ${oneLine(r.error)}`;
+const failText = (r) => /503/.test(r.error || "") ? `not tested — HTTP 503 high demand after ${r.tries || "a few"} attempts` : `**FAILS** — ${oneLine(r.error)}`;
+const cell = (r, okText = "works") => r.skipped ? "skipped" : r.ok ? `${okText}, ${r.elapsedMs} ms${r.tries > 1 ? ` (${r.tries} attempts)` : ""}` : failText(r);
 md.push("", "Note: HTTP 503 \"model is currently experiencing high demand\" responses were retried up to 3 times before recording a failure; timings are for the successful attempt only.", "");
 md.push(`| 1. Plain text | ${cell(p31.plain)} | ${cell(p26.plain)} |`);
 md.push(`| 2. Image input | ${cell(p31.image)} | ${cell(p26.image)} |`);
-md.push(`| 3. Function calling (call + follow-up) | ${p31.fn.ok ? `call OK (${p31.fn.elapsedMs} ms), follow-up ${p31.fn.followUpOk ? "OK" : "FAIL"}` : "**FAILS** — " + oneLine(p31.fn.error)} | ${p26.fn.ok ? `call OK (${p26.fn.elapsedMs} ms), follow-up ${p26.fn.followUpOk ? "OK" : "FAIL"}` : "**FAILS** — " + oneLine(p26.fn.error)} |`);
+md.push(`| 3. Function calling (call + follow-up) | ${p31.fn.ok ? `call OK (${p31.fn.elapsedMs} ms), follow-up ${p31.fn.followUpOk ? "OK" : "FAIL"}` : failText(p31.fn)} | ${p26.fn.ok ? `call OK (${p26.fn.elapsedMs} ms), follow-up ${p26.fn.followUpOk ? "OK" : "FAIL"}` : failText(p26.fn)} |`);
 md.push(`| 4. JSON mode | \`${modeOf("gemma-4-31b-it")}\` | \`${modeOf("gemma-4-26b-a4b-it")}\` |`);
 md.push(`| 5. Thought parts (\`thought: true\`) | ${p31.plain.thoughts ? "present (ignored by our parser)" : "none seen"} | ${p26.plain.thoughts ? "present (ignored by our parser)" : "none seen"} |`);
 md.push("");

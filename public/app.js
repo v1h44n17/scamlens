@@ -224,7 +224,31 @@ function renderCheck(check) {
   ]);
 }
 
-function renderResult(data) {
+const SHARE = {
+  en: {
+    prefix: { SCAM: "⚠️ Scam alert (checked with ScamLens)", SUSPICIOUS: "⚠️ Be careful (checked with ScamLens)", LIKELY_SAFE: "Checked with ScamLens" },
+    safeTail: "No clear scam signs found, but still verify before you pay or share details.",
+    advice: "Never share OTPs or pay through links in messages. Fraud helpline: 1930 · cybercrime.gov.in",
+  },
+  hi: {
+    prefix: { SCAM: "⚠️ ठगी की चेतावनी (ScamLens जाँच)", SUSPICIOUS: "⚠️ सावधान रहें (ScamLens जाँच)", LIKELY_SAFE: "ScamLens जाँच" },
+    safeTail: "कोई स्पष्ट ठगी का संकेत नहीं मिला, फिर भी भुगतान या जानकारी देने से पहले जाँच करें।",
+    advice: "OTP कभी साझा न करें और संदेश के लिंक से भुगतान न करें। हेल्पलाइन: 1930 · cybercrime.gov.in",
+  },
+  gu: {
+    prefix: { SCAM: "⚠️ છેતરપિંડીની ચેતવણી (ScamLens તપાસ)", SUSPICIOUS: "⚠️ સાવધાન રહો (ScamLens તપાસ)", LIKELY_SAFE: "ScamLens તપાસ" },
+    safeTail: "ચોખ્ખા છેતરપિંડીના સંકેત મળ્યા નથી, તો પણ ચૂકવણી કે માહિતી આપતાં પહેલાં ચકાસો.",
+    advice: "OTP ક્યારેય શેર ન કરો અને સંદેશની લિંકથી ચૂકવણી ન કરો. હેલ્પલાઇન: 1930 · cybercrime.gov.in",
+  },
+};
+function buildShareText(v, lang) {
+  const t = SHARE[lang] || SHARE.en;
+  const verdict = v.verdict === "SCAM" || v.verdict === "SUSPICIOUS" ? v.verdict : "LIKELY_SAFE";
+  const tail = verdict === "LIKELY_SAFE" ? t.safeTail : t.advice;
+  return `${t.prefix[verdict]}: ${String(v.summary || "").trim()} ${tail}`.trim();
+}
+
+function renderResult(data, lang) {
   const v = data.verdict || {};
   const meta = VERDICTS[v.verdict] || VERDICTS.SUSPICIOUS;
   const score = Math.max(0, Math.min(100, Math.round(Number(v.risk_score) || 0)));
@@ -278,7 +302,7 @@ function renderResult(data) {
   card.append(what);
 
   // Actions: Report, WhatsApp share, Check another
-  const waText = `⚠️ Scam alert (checked with ScamLens): ${String(v.summary || "").trim()}. Never share OTPs or pay through links in messages. Fraud helpline: 1930 · cybercrime.gov.in`;
+  const waText = buildShareText(v, lang || state.lang);
   card.append(h("div", { class: "actions" }, [
     h("button", { type: "button", class: "primary-btn", text: "Report", onclick: openReport }),
     h("a", { class: "secondary-btn", href: "https://wa.me/?text=" + encodeURIComponent(waText), target: "_blank", rel: "noopener", text: "Warn family on WhatsApp" }),
@@ -343,7 +367,7 @@ async function runQuery(query) {
     }
     clearTimers();
     state.report = typeof data.report === "string" ? data.report : "";
-    renderResult(data);
+    renderResult(data, query.lang);
     if (data.model) setFooterModel(data.model);
   } catch (err) {
     clearTimers();

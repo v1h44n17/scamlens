@@ -1,31 +1,63 @@
 # ScamLens — Progress
 
 **Event:** HACKCEMBER'26 x Parul University (MLH) · Track: Best Use of Gemma 4
-**Live URL:** _not deployed yet_
-**Last updated:** 29 Dec 2026
+**Repo:** https://github.com/v1h44n17/scamlens (public)
+**Live URL:** _deploying now — will be updated here_
+**Last updated:** 29 Dec 2026 (UTC morning)
 
 ## Milestones
 
-| # | Milestone | Status |
-|---|-----------|--------|
-| 0 | API capability check (`scripts/test-gemma.mjs`) | In progress |
-| 1 | Core analyze endpoint deployed | Not started |
-| 2 | Full UI + demo samples | Not started |
-| 3 | Tools + function calling | Not started |
-| 4 | Report, share, languages, polish | Not started |
-| 5 | README, final checks, final deploy | Not started |
+| # | Milestone | Tag | Status |
+|---|-----------|-----|--------|
+| 0 | API capability check (`scripts/test-gemma.mjs`) | — | Done (see `scripts/API_FINDINGS.md`) |
+| 1 | Core analyze endpoint deployed | `v0.1.0` | In progress |
+| 2 | Full UI + demo samples | `v0.2.0` | Not started |
+| 3 | Tools + function calling | `v0.3.0` | Not started |
+| 4 | Report, share, languages, polish | `v0.4.0` | Not started |
+| 5 | README, final checks, final deploy | `v1.0.0` | Not started |
 
 ## Decisions & notes
 
 - The session started in an unrelated repo (`~/dash`, a macOS app). ScamLens lives in its own
   directory `~/scamlens` with its own git repo so the other project is untouched.
-- No `GEMINI_API_KEY` was present in the environment at start; waiting on the human to create
-  `.dev.vars` (and later the Cloudflare secret).
+- **Repo on GitHub:** created public as `v1h44n17/scamlens`; `.dev.vars` is gitignored and
+  `git ls-files` was checked before the first push (no secrets tracked).
+- **Primary/fallback swap (Milestone 0):** `gemma-4-31b-it` was extremely slow or returned
+  503 under load (25–65 s per success). `gemma-4-26b-a4b-it` answered in ~2–12 s and did
+  function calling correctly, so **primary = `gemma-4-26b-a4b-it`, fallback = `gemma-4-31b-it`**.
+- **Function calling works** on Gemma 4 through the Gemini API, so Phase A uses the real
+  tool-call loop (no tools-in-code fallback needed).
+- **JSON mode:** `responseMimeType: "application/json"` only (`mimeOnly`) + schema in prompt.
+  `responseJsonSchema` / `responseSchema` were accepted but the full verdict schema did not
+  return within 60 s on 26b under load, so they are not used.
+- **Thinking:** Gemma 4 returns `thought: true` parts; our parser ignores them.
+  `thinkingConfig.thinkingBudget` is rejected with HTTP 400 ("not supported for this model").
+- **Retry tuning (deviation from a plain 1+1 fallback):** the API shows bursts of fast
+  HTTP 503 "high demand" errors. `callWithFallback` makes quick retry passes within a deadline
+  (Phase A ≈ 16 s, Phase B ≈ 50 s) and keeps 31b as fallback. We are tuning timeouts so a
+  hanging 31b call cannot eat the Phase B budget.
+- **API key:** only in gitignored `.dev.vars` locally and as a Cloudflare Pages secret in
+  production. Never printed, never committed.
+- **Cloudflare Pages project** could not be named `scamlens` (Cloudflare API `code 8000000`
+  unknown error on project create), so the project is `scamlens-vp` → https://scamlens-vp.pages.dev
+  (URL to be confirmed after first deploy).
+- Look-alike domain check uses Levenshtein distance 1–2 (not 0) on brand labels ≥ 4 chars, so
+  official domains like `google.co.in` are not falsely flagged; RDAP is skipped for restricted
+  `.bank.in` / `.gov.in` zones (reports `lookup_failed`, not `not_found`).
+- `rdap.org` blocks requests without a browser-like User-Agent (returns 403), so the RDAP
+  request sends `User-Agent: Mozilla/5.0 (ScamLens link check)`.
 
 ## Known issues
 
-- None yet.
+- Gemini API intermittently returns fast 503 "high demand" errors for both Gemma 4 models;
+  end-to-end analysis was still flaky at the start of Milestone 1. Tuning retries.
+- Cloudflare project create for the name `scamlens` failed with API error 8000000; using
+  `scamlens-vp`.
 
 ## What's left
 
-- Everything (just started).
+- M1: reliable local analyze → deploy Pages → tag `v0.1.0` + release.
+- M2: full UI + samples verified in browser → tag `v0.2.0`.
+- M3: tools/function-calling verified live → tag `v0.3.0`.
+- M4: report/share/languages/polish → tag `v0.4.0`.
+- M5: README, DoD checks, final deploy → tag `v1.0.0`.
