@@ -131,6 +131,7 @@ Useful scripts:
 ```bash
 npm run test:gemma     # Milestone 0 capability/timing probe (writes scripts/API_FINDINGS.md)
 npm run test:tools     # unit-style checks for URL / UPI / phone tools
+npm run test:pipeline  # offline mocked tests: tool loop, fallback 404, guardrails, report
 ```
 
 ## Deploy
