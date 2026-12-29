@@ -12,7 +12,7 @@
 | 0 | API capability check (`scripts/test-gemma.mjs`) | — | Done (see `scripts/API_FINDINGS.md`) |
 | 1 | Core analyze endpoint deployed | `v0.1.0` | Done |
 | 2 | Full UI + demo samples | `v0.2.0` | Done |
-| 3 | Tools + function calling | `v0.3.0` | Not started |
+| 3 | Tools + function calling | `v0.3.0` | Done |
 | 4 | Report, share, languages, polish | `v0.4.0` | Not started |
 | 5 | README, final checks, final deploy | `v1.0.0` | Not started |
 
@@ -46,6 +46,13 @@
     returned strict JSON (15 s). Proves pacing survives a storm without 429.
   - Live `/api/analyze` on the SBI SMS returned 502 in 56 s during a 503 storm; the same
     pipeline succeeds as soon as a request window opens (retry when API calms).
+- **M3 tools/function calling:** `npm run test:tools` passes (URL/RDAP + look-alike, UPI
+  handle check, phone types, entity regexes). `npm run test:pipeline` mocks the Gemini API
+  and proves the Phase A loop: `functionCall` → `runTool` → `functionResponse` sent back
+  → `DONE` → Phase B prompt contains tool results → JSON verdict, thoughts ignored; also
+  proves primary 404 falls back to `gemma-4-31b-it`, guardrails upgrade LIKELY_SAFE on strong
+  risk, bad values clamp, and the complaint report builds. Real `functionCall` parts were
+  also observed from both models in Milestone 0.
 - **API key:** only in gitignored `.dev.vars` locally and as a Cloudflare Pages secret in
   production. Never printed, never committed.
 - **UI verified in the in-app browser** (localhost): 4 sample chips + language radio group
@@ -78,6 +85,5 @@
 
 ## What's left
 
-- M3: tools/function-calling verified live → tag `v0.3.0`.
 - M4: report/share/languages/polish → tag `v0.4.0`.
 - M5: README, DoD checks, final deploy → tag `v1.0.0`.
