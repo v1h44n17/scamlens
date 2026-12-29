@@ -161,6 +161,16 @@ npm run deploy         # wrangler pages deploy public --project-name scamlens-vp
 - Hindi and Gujarati affect the answer language of the verdict, reasons and next steps;
   links/UPI checks always show their technical facts.
 
+## Built with AI assistance
+
+ScamLens was built solo during the event, with help from these AI tools:
+
+- **OpenCode** as the coding agent, first with **DeepSeek V4.1 Flash** (OpenCode Zen, free tier),
+  then with **Claude Opus 5.6** (via Claude Agent), for writing, debugging and testing code and docs.
+- **Claude** (claude.ai) for planning and the build spec.
+
+These tools were used only to build the project. The app itself runs only on Gemma 4.
+
 ## Built at HACKCEMBER'26
 
 Built at **HACKCEMBER'26 x Parul University** by **Vihaan Patel** for the **Best Use of Gemma 4**
