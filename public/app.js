@@ -1,30 +1,23 @@
-// public/app.js — ScamLens UI: state, image intake, /api/analyze call, report modal, events.
+// public/app.js — ScamLens UI: state, image intake, /api/analyze call, events.
 // All model output is inserted with textContent / createElement only (never innerHTML).
 import { SAMPLES, loadSampleImage } from "./samples.js";
-import { h, renderResult, showError } from "./render.js";
+import { h, reducedMotion, scrollToNode } from "./dom.js";
+import { renderResult, showError } from "./render.js";
+import { showLoading } from "./loading.js";
+import { showToast, showReport, initReport } from "./report.js";
 import { compressImage } from "./image.js";
 import { loadSavedSample, SAMPLE_TIMEOUT_MS, SAMPLE_BUSY_MESSAGE } from "./saved.js";
 
 const $ = (id) => document.getElementById(id);
 const els = {
   dropzone: $("dropzone"), hint: $("dropzone-hint"), preview: $("preview"), previewImg: $("preview-img"),
-  previewRemove: $("preview-remove"), fileInput: $("file-input"), message: $("message-input"),
-  checkBtn: $("check-btn"), sampleChips: $("sample-chips"), resultArea: $("result-area"),
-  footer: $("footer-text"), modal: $("report-modal"), reportText: $("report-text"),
-  reportCopy: $("report-copy"), reportClose: $("report-close"), toast: $("toast"),
+  previewRemove: $("preview-remove"), previewChange: $("preview-change"), fileName: $("file-name"), fileSize: $("file-size"),
+  fileInput: $("file-input"), message: $("message-input"), checkBtn: $("check-btn"), checkLabel: $("check-label"),
+  sampleChips: $("sample-chips"), resultArea: $("result-area"), footerModel: $("footer-model"),
 };
 
 const LANG_KEY = "scamlens-lang";
 const state = { image: null, lang: "en", loading: false, timers: [], report: "", primaryModel: "", fallbackModel: "" };
-
-// --- toast --------------------------------------------------------------------------
-let toastTimer = null;
-function showToast(message) {
-  els.toast.textContent = message;
-  els.toast.hidden = false;
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { els.toast.hidden = true; }, 2600);
-}
 
 // --- language segmented control -------------------------------------------------------
 function setLang(lang, persist = true) {
@@ -44,10 +37,17 @@ function initLang() {
 }
 
 // --- images: selection + preview -------------------------------------------------------
-function setImage(image) {
+function sizeText(bytes) {
+  return bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+}
+
+// name and size are only shown on the preview; they are never sent anywhere.
+function setImage(image, name = "", size = 0) {
   state.image = image || null;
   if (state.image) {
     els.previewImg.src = state.image.previewUrl;
+    els.fileName.textContent = name || "Screenshot";
+    els.fileSize.textContent = size ? sizeText(size) : "";
     els.preview.hidden = false;
     els.hint.hidden = true;
   } else {
@@ -58,7 +58,7 @@ function setImage(image) {
   }
 }
 
-async function acceptImageBlob(blob, onError) {
+async function acceptImageBlob(blob, name = blob && blob.name) {
   if (!blob) return false;
   if (blob.type && !blob.type.startsWith("image/")) {
     showToast("That file doesn't look like an image. Try a JPG, PNG or WebP screenshot.");
@@ -66,11 +66,10 @@ async function acceptImageBlob(blob, onError) {
   }
   try {
     const image = await compressImage(blob);
-    setImage(image);
+    setImage(image, name, blob.size);
     return true;
   } catch (err) {
-    const message = err && err.message ? err.message : "Could not read that image. Try another screenshot.";
-    if (onError) onError(message); else showToast(message);
+    showToast(err && err.message ? err.message : "Could not read that image. Try another screenshot.");
     return false;
   }
 }
@@ -80,64 +79,22 @@ function clearTimers() { for (const t of state.timers) clearTimeout(t); state.ti
 
 function setBusy(busy) {
   els.checkBtn.disabled = busy;
-  els.checkBtn.textContent = busy ? "Checking…" : "Check it";
+  els.checkBtn.classList.toggle("busy", busy);
+  els.checkLabel.textContent = busy ? "Checking…" : "Check for scams";
+  els.dropzone.classList.toggle("scanning", busy);
+  els.previewChange.textContent = busy ? "Reading your screenshot…" : "Tap to change screenshot";
   for (const chip of els.sampleChips.querySelectorAll("button")) chip.disabled = busy;
-}
-
-function showLoading() {
-  clearTimers();
-  const labels = ["Reading the screenshot…", "Checking links, UPI IDs and numbers…", "Writing the verdict…"];
-  const items = labels.map((label) => h("li", { class: "step" }, [
-    h("span", { class: "step-dot", "aria-hidden": "true" }), h("span", { text: label }),
-  ]));
-  const busyNote = h("p", { class: "busy-note", role: "status", text: "Gemma is busy, retrying…" });
-  busyNote.hidden = true;
-  els.resultArea.replaceChildren(h("div", { class: "card loading-card" }, [
-    h("p", { class: "section-title", text: "Analysing" }),
-    h("ul", { class: "steps" }, items),
-    busyNote,
-  ]));
-  const activate = (idx) => items.forEach((li, i) => {
-    li.classList.toggle("done", i < idx);
-    li.classList.toggle("active", i === idx);
-    li.querySelector(".step-dot").textContent = i < idx ? "✓" : "";
-  });
-  activate(0);
-  state.timers.push(setTimeout(() => activate(1), 3000));
-  state.timers.push(setTimeout(() => activate(2), 9000));
-  state.timers.push(setTimeout(() => { busyNote.hidden = false; }, 15000));
-}
-
-// --- report modal ---------------------------------------------------------------------------
-function openReport() {
-  els.reportText.value = state.report || "No complaint draft is available.";
-  els.modal.hidden = false;
-  document.body.style.overflow = "hidden";
-  els.reportCopy.textContent = "Copy draft";
-  els.reportCopy.focus();
-}
-function closeReport() {
-  els.modal.hidden = true;
-  document.body.style.overflow = "";
-}
-async function copyReport() {
-  const text = els.reportText.value;
-  let ok = false;
-  try { await navigator.clipboard.writeText(text); ok = true; }
-  catch {
-    try { els.reportText.focus(); els.reportText.select(); els.reportText.setSelectionRange(0, text.length); ok = document.execCommand("copy"); }
-    catch { ok = false; }
-  }
-  els.reportCopy.textContent = ok ? "Copied ✓" : "Press Ctrl/Cmd+C";
-  showToast(ok ? "Complaint draft copied" : "Select the text and press Ctrl/Cmd+C to copy");
-  setTimeout(() => { els.reportCopy.textContent = "Copy draft"; }, 1800);
 }
 
 // --- running a check --------------------------------------------------------------------------
 async function runQuery(query) {
   state.loading = true;
   setBusy(true);
-  showLoading();
+  clearTimers();
+  state.timers.push(...showLoading(els.resultArea, Boolean(query.image)));
+  // Bring the steps into view, once the preview has its final height.
+  const steps = els.resultArea.querySelector(".steps");
+  Promise.resolve(query.image && els.previewImg.decode()).catch(() => {}).then(() => { if (steps.isConnected) scrollToNode(steps, "nearest"); });
   // Built-in samples only: after 25 s switch to the saved result, if there is one.
   // Without a saved result the live request simply keeps running, like a user upload.
   const controller = new AbortController();
@@ -159,14 +116,14 @@ async function runQuery(query) {
     }
     clearTimers();
     state.report = typeof data.report === "string" ? data.report : "";
-    renderResult(data, query.lang, els.resultArea, { openReport, resetForm });
+    renderResult(data, query.lang, els.resultArea, { openReport: () => showReport(state.report), resetForm });
     if (data.model) setFooterModel(data.model);
   } catch (err) {
     clearTimers();
     const saved = await savedPromise;
     if (saved) {
       state.report = typeof saved.data.report === "string" ? saved.data.report : "";
-      renderResult(saved.data, saved.lang, els.resultArea, { openReport, resetForm }, SAMPLE_BUSY_MESSAGE);
+      renderResult(saved.data, saved.lang, els.resultArea, { openReport: () => showReport(state.report), resetForm }, SAMPLE_BUSY_MESSAGE);
       if (saved.data.model) setFooterModel(saved.data.model);
       if (saved.lang !== query.lang) showToast("This saved result is available in English only");
       return;
@@ -186,7 +143,7 @@ async function runCheck() {
   if (state.loading) return;
   const text = els.message.value.trim();
   if (!text && !state.image) {
-    showError("Add something to check", "Paste a message, a link or a number, or add a screenshot, then tap Check it.", () => els.message.focus(), els.resultArea);
+    showError("Add something to check", "Paste a message, a link or a number, or add a screenshot, then tap Check for scams.", () => els.message.focus(), els.resultArea);
     return;
   }
   if (text.length > 5000) {
@@ -200,9 +157,9 @@ async function runSample(sample) {
   if (state.loading) return;
   state.loading = true;
   setBusy(true);
-  let image;
+  let image, blob;
   try {
-    const blob = await loadSampleImage(sample);
+    blob = await loadSampleImage(sample);
     image = await compressImage(blob);
   } catch (err) {
     state.loading = false;
@@ -210,7 +167,7 @@ async function runSample(sample) {
     showError("Couldn't load the sample", "Please try another sample or add your own screenshot.", () => runSample(sample), els.resultArea);
     return;
   }
-  setImage(image);
+  setImage(image, `Sample: ${sample.label}`, blob.size);
   els.message.value = sample.context;
   await runQuery({ text: sample.context, lang: state.lang, image, sample });
 }
@@ -220,14 +177,14 @@ function resetForm() {
   els.message.value = "";
   els.resultArea.replaceChildren();
   state.report = "";
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  window.scrollTo({ top: 0, behavior: reducedMotion() ? "auto" : "smooth" });
   els.message.focus({ preventScroll: true });
 }
 
 // --- footer + init -------------------------------------------------------------------------------
 function setFooterModel(model, fallback) {
   const shown = model || state.primaryModel || "Gemma 4";
-  els.footer.textContent = `Powered by Gemma 4 (${shown}) via the Gemini API · Screenshots are never stored · Built at HACKCEMBER'26`;
+  els.footerModel.textContent = shown;
   if (fallback) state.fallbackModel = fallback;
 }
 async function loadHealth() {
@@ -260,6 +217,7 @@ function init() {
   // Screenshot: click / keyboard on drop zone
   els.dropzone.addEventListener("click", () => els.fileInput.click());
   els.dropzone.addEventListener("keydown", (e) => {
+    if (e.target !== els.dropzone) return; // Enter on the Remove button must not open the file picker
     if (e.key === "Enter" || e.key === " ") { e.preventDefault(); els.fileInput.click(); }
   });
   els.fileInput.addEventListener("change", async () => {
@@ -295,19 +253,14 @@ function init() {
         const file = item.getAsFile();
         if (file) {
           e.preventDefault();
-          if (await acceptImageBlob(file)) showToast("Screenshot pasted");
+          if (await acceptImageBlob(file, "Pasted screenshot")) showToast("Screenshot pasted");
           return;
         }
       }
     }
   });
 
-  // Report modal
-  els.reportCopy.addEventListener("click", copyReport);
-  els.reportClose.addEventListener("click", closeReport);
-  els.modal.addEventListener("click", (e) => { if (e.target === els.modal) closeReport(); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !els.modal.hidden) closeReport(); });
-
+  initReport();
   loadHealth();
 }
 

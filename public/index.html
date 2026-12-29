@@ -7,9 +7,40 @@
   <meta name="description" content="ScamLens checks a suspicious screenshot or message and tells you if it is a scam, with red flags, real safety checks and next steps. Powered by Gemma 4.">
   <title>ScamLens — Check before you click, pay or reply</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='21' cy='21' r='13' fill='none' stroke='%235b9dff' stroke-width='4'/%3E%3Cpath d='M31 31L42 42' stroke='%235b9dff' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M15.5 21.5l4 4 7.5-8' fill='none' stroke='%2330a46c' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ScamLens">
+  <meta property="og:url" content="https://scamlens-vp.pages.dev/">
+  <meta property="og:title" content="ScamLens — Check before you click, pay or reply">
+  <meta property="og:description" content="Got a suspicious message? Drop a screenshot or paste it, and ScamLens tells you if it's a scam. In English, हिन्दी and ગુજરાતી.">
+  <meta property="og:image" content="https://scamlens-vp.pages.dev/og.png">
+  <meta property="og:image:width" content="1776">
+  <meta property="og:image:height" content="1520">
+  <meta property="og:image:alt" content="A ScamLens result card marking a fake SBI message as a scam">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ScamLens — Check before you click, pay or reply">
+  <meta name="twitter:description" content="Got a suspicious message? Drop a screenshot or paste it, and ScamLens tells you if it's a scam.">
+  <meta name="twitter:image" content="https://scamlens-vp.pages.dev/og.png">
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/result.css">
 </head>
 <body>
+  <!-- One icon set: 24px grid, 1.75 stroke, currentColor (styled by .icon in style.css) -->
+  <svg width="0" height="0" class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13.5a4.5 4.5 0 0 0 6.6.4l2.6-2.6a4.5 4.5 0 0 0-6.4-6.4l-1.4 1.4"/><path d="M14 10.5a4.5 4.5 0 0 0-6.6-.4l-2.6 2.6a4.5 4.5 0 0 0 6.4 6.4l1.4-1.4"/></symbol>
+    <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h3"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M21 16.5v2.6a2 2 0 0 1-2.2 2A17.6 17.6 0 0 1 2.9 5.2 2 2 0 0 1 4.9 3h2.6a1.6 1.6 0 0 1 1.6 1.3l.7 2.9a1.6 1.6 0 0 1-.5 1.6L8 10.1a14 14 0 0 0 5.9 5.9l1.3-1.3a1.6 1.6 0 0 1 1.6-.5l2.9.7a1.6 1.6 0 0 1 1.3 1.6z"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 21.5s7.5-3.5 7.5-9.5V5.5L12 2.8 4.5 5.5V12c0 6 7.5 9.5 7.5 9.5z"/><path d="M8.8 11.8l2.3 2.3 4.2-4.4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 4L2.7 17.2A2 2 0 0 0 4.4 20.2h15.2a2 2 0 0 0 1.7-3L13.7 4a2 2 0 0 0-3.4 0z"/><path d="M12 9.3v4.2M12 16.8v.01"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5.5 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v.5"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M21 3L10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20.5 11.5A8.5 8.5 0 0 0 5.6 6.4L3.5 8.5M3.5 4v4.5H8"/><path d="M3.5 12.5a8.5 8.5 0 0 0 14.9 5.1l2.1-2.1M20.5 20v-4.5H16"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></symbol>
+  </svg>
+
   <div class="page">
     <header class="site-header">
       <svg class="lens" viewBox="0 0 48 48" fill="none" aria-hidden="true">
@@ -23,25 +54,35 @@
         <path d="M31 31 L42 42" stroke="url(#lensGrad)" stroke-width="5" stroke-linecap="round"/>
         <path d="M15.5 21.5 L19.5 25.5 L27 17.5" stroke="#30a46c" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
-      <div>
-        <h1>ScamLens</h1>
-        <p class="tagline">Check before you click, pay or reply.</p>
-      </div>
+      <h1>ScamLens</h1>
+      <span class="pill">Powered by Gemma 4</span>
     </header>
+    <div class="intro">
+      <p class="lead">Got a suspicious message? Drop a screenshot or paste it&nbsp;— we'll tell you if it's a scam.</p>
+      <ul class="trust" aria-label="Why use ScamLens">
+        <li><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg>Checks links, UPI IDs &amp; numbers</li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>English · हिन्दी · ગુજરાતી</li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>Nothing is stored</li>
+      </ul>
+    </div>
 
     <main>
       <section class="card input-card" aria-label="Check a screenshot or message">
         <div class="dropzone" id="dropzone" role="button" tabindex="0"
              aria-label="Add a screenshot: click to choose a file, drag and drop, or paste with Ctrl+V or Cmd+V">
           <div class="dropzone-hint" id="dropzone-hint">
-            <span class="dropzone-icon" aria-hidden="true">🖼️</span>
+            <span class="dropzone-icon"><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg></span>
             <span class="dropzone-title">Add a screenshot</span>
-            <span class="dropzone-sub">Tap to choose · drag &amp; drop · or Ctrl/Cmd+V to paste</span>
+            <span class="dropzone-sub">Tap to choose a photo<span class="desktop-only">, drag it here, or paste with <kbd>⌘V</kbd> / <kbd>Ctrl V</kbd></span></span>
           </div>
           <div class="preview" id="preview" hidden>
-            <img id="preview-img" alt="Selected screenshot preview">
-            <span class="preview-change">Tap to change screenshot</span>
-            <button type="button" class="preview-remove" id="preview-remove" aria-label="Remove screenshot">✕</button>
+            <div class="scan-frame">
+              <img id="preview-img" alt="Your screenshot">
+              <span class="scan-line" aria-hidden="true"></span>
+            </div>
+            <span class="file-chip"><span class="file-name" id="file-name"></span><span class="file-size" id="file-size"></span></span>
+            <span class="preview-change" id="preview-change">Tap to change screenshot</span>
+            <button type="button" class="icon-btn preview-remove" id="preview-remove" aria-label="Remove screenshot"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
           </div>
         </div>
         <input type="file" id="file-input" accept="image/*" hidden>
@@ -58,7 +99,9 @@
           </div>
         </div>
 
-        <button type="button" class="primary-btn" id="check-btn">Check it</button>
+        <button type="button" class="primary-btn" id="check-btn">
+          <svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><span class="spinner" aria-hidden="true"></span><span id="check-label">Check for scams</span>
+        </button>
 
         <div class="samples">
           <span class="samples-label" id="samples-label">Try a sample:</span>
@@ -67,10 +110,21 @@
       </section>
 
       <section class="result-area" id="result-area" aria-live="polite"></section>
+
+      <!-- Hidden by CSS while the result area has content -->
+      <section class="how" aria-labelledby="how-title">
+        <h2 class="section-title" id="how-title">How it works</h2>
+        <ol>
+          <li><span class="how-icon"><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg></span><span>Share a screenshot or message</span></li>
+          <li><span class="how-icon"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></span><span>Gemma 4 reads it &amp; checks links, UPI IDs, numbers</span></li>
+          <li><span class="how-icon"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span><span>Clear verdict + what to do</span></li>
+        </ol>
+      </section>
     </main>
 
     <footer class="site-footer">
-      <p id="footer-text">Powered by Gemma 4 via the Gemini API · Screenshots are never stored · Built at HACKCEMBER'26</p>
+      <p>Powered by Gemma 4 (<span id="footer-model">Gemini API</span>) · Built at HACKCEMBER'26 · <a href="https://github.com/v1h44n17/scamlens" target="_blank" rel="noopener">GitHub repo</a></p>
+      <p>Screenshots are never stored · Report fraud: <a href="tel:1930">1930</a> · <a href="https://cybercrime.gov.in" target="_blank" rel="noopener">cybercrime.gov.in</a></p>
     </footer>
   </div>
 
@@ -79,14 +133,14 @@
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="report-title">
       <div class="modal-head">
         <h2 id="report-title">Cybercrime complaint draft</h2>
-        <button type="button" class="icon-btn" id="report-close" aria-label="Close report">✕</button>
+        <button type="button" class="icon-btn" id="report-close" aria-label="Close report"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
       </div>
       <p class="modal-hint">Copy this draft and paste it at cybercrime.gov.in, or read it out on the 1930 helpline.</p>
       <textarea id="report-text" readonly rows="14" spellcheck="false" aria-label="Complaint draft"></textarea>
       <div class="modal-actions">
-        <button type="button" class="primary-btn" id="report-copy">Copy draft</button>
-        <a class="secondary-btn" id="report-site" href="https://cybercrime.gov.in" target="_blank" rel="noopener">Open cybercrime.gov.in</a>
-        <a class="secondary-btn" href="tel:1930">Call 1930</a>
+        <button type="button" class="primary-btn" id="report-copy"><svg class="icon copy-icon" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon done-icon" aria-hidden="true"><use href="#i-check"/></svg><span id="report-copy-label">Copy draft</span></button>
+        <a class="secondary-btn" id="report-site" href="https://cybercrime.gov.in" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-external"/></svg>Open cybercrime.gov.in</a>
+        <a class="secondary-btn" href="tel:1930"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>Call 1930</a>
       </div>
     </div>
   </div>
