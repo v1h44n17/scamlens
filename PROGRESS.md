@@ -11,7 +11,7 @@
 |---|-----------|-----|--------|
 | 0 | API capability check (`scripts/test-gemma.mjs`) | — | Done (see `scripts/API_FINDINGS.md`) |
 | 1 | Core analyze endpoint deployed | `v0.1.0` | Done |
-| 2 | Full UI + demo samples | `v0.2.0` | Not started |
+| 2 | Full UI + demo samples | `v0.2.0` | Done |
 | 3 | Tools + function calling | `v0.3.0` | Not started |
 | 4 | Report, share, languages, polish | `v0.4.0` | Not started |
 | 5 | README, final checks, final deploy | `v1.0.0` | Not started |
@@ -48,6 +48,15 @@
     pipeline succeeds as soon as a request window opens (retry when API calms).
 - **API key:** only in gitignored `.dev.vars` locally and as a Cloudflare Pages secret in
   production. Never printed, never committed.
+- **UI verified in the in-app browser** (localhost): 4 sample chips + language radio group
+  render; KYC SMS sample shows canvas preview (720x1280 JPEG), loading steps, full result card
+  (SCAM 95, red flags, real `check_url` row, next steps), report modal opens/copies/closes,
+  "Check another" resets, empty-input error card appears; file input upload of
+  `scripts/test.png` compresses to 1280x1280 JPEG preview. Screenshot saved at
+  `docs/screenshot.png`.
+- **M2 UI/UX:** dark theme tokens, 720px max-width cards, 44px+ tap targets, verdict colours
+  (`#e5484d` / `#f5a524` / `#30a46c`), all model output rendered with `textContent`. Footer
+  model name comes from `/api/health` and updates from each `/api/analyze` response.
 - **Cloudflare Pages project** could not be named `scamlens` (Cloudflare API `code 8000000`
   unknown error on project create), so the project is `scamlens-vp` → https://scamlens-vp.pages.dev
   (URL to be confirmed after first deploy).
@@ -69,7 +78,6 @@
 
 ## What's left
 
-- M2: full UI + samples verified in browser → tag `v0.2.0`.
 - M3: tools/function-calling verified live → tag `v0.3.0`.
 - M4: report/share/languages/polish → tag `v0.4.0`.
 - M5: README, DoD checks, final deploy → tag `v1.0.0`.
