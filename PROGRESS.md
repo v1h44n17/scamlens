@@ -66,6 +66,11 @@
     errors; tap targets 44–52 px.
   - `test:pipeline` also proves a primary 404 falls back to 31b, guardrails upgrade
     LIKELY_SAFE on strong risk, and thought parts never leak.
+  - Frontend split into `public/app.js` (293 lines, state/events/API), `public/render.js`
+    (195 lines, DOM helpers/result card/share/error), `public/image.js` (34 lines, canvas
+    compression) so every source file is near or under ~300 lines; all flows re-verified
+    offline in the browser after the split (sample upload → query, result, report, reset,
+    Hindi safe result, network error, empty input).
   - Retry timers are cleared (`raceTimeout`/`raceUntil`/`waitAbortable`) so worker isolates
     and Node tests exit promptly. 26b Phase B attempts get 18 s each (a real success took
     14.98 s). `promptOnly` JSON was tried for 5 full attempts during a storm window with
