@@ -91,7 +91,9 @@ Capability probe results and measured timings are in [`scripts/API_FINDINGS.md`]
 
 ```
 Browser (public/)
-  index.html · style.css · app.js · render.js · image.js · samples.js · saved.js
+  index.html (markup + SVG icon sprite) · style.css · result.css
+  app.js (state, events, API) · loading.js · render.js (result card) · checks.js · report.js
+  dom.js (DOM helpers) · image.js · samples.js · saved.js
   ├─ compress screenshot in <canvas> (longest side ≤1280, JPEG 0.85, >15 MB rejected)
   ├─ POST /api/analyze  { image?, mimeType?, text, lang }
   └─ render verdict with textContent / createElement (no innerHTML)
@@ -110,6 +112,9 @@ lib/
 
 ## Security & privacy
 
+- **What leaves your device.** ScamLens stores nothing. Messages and screenshots are sent to Google's
+  Gemini API (Gemma 4) for analysis; on the free tier Google may use API content to improve its
+  products, so don't upload screenshots containing your own OTPs, PINs or card numbers.
 - **Screenshots and messages are never stored.** `/api/analyze` keeps them in memory for the
   request only; server logs contain metadata only (model, timing, verdict enum, counts).
 - **API key stays server-side.** `GEMINI_API_KEY` lives in a Cloudflare Pages secret

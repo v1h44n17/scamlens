@@ -16,7 +16,7 @@
 | 4 | Report, share, languages, polish | `v0.4.0` | Done |
 | 4.5 | Demo reliability: live 200s, saved sample results, busy notice | `v0.5.0` | Done |
 | 5 | README, final checks, final deploy | `v1.0.0` | Done |
-| 6 | UI/UX polish (branch `ui-polish`) | `v1.1.0` | Preview, waiting for go-ahead |
+| 6 | UI/UX polish (branch `ui-polish`) | `v1.1.0` | Done |
 
 ## Decisions & notes
 
@@ -136,9 +136,9 @@
 
 - Nothing required. Optional: demo video / Devpost text.
 
-## UI/UX polish (branch `ui-polish`, planned `v1.1.0`)
+## UI/UX polish (`v1.1.0`)
 
-- Only `public/` changed; `functions/` and `lib/` are identical to v1.0.0.
+- App code changed only in `public/`; `functions/` and `lib/` are identical to v1.0.0.
 - One inline SVG icon sprite in `index.html` replaces the emoji icons (the WhatsApp share *text* keeps ⚠️).
 - New: header pill + trust chips, drop zone with file name/size, scan line and skeleton while
   loading, risk gauge with plain-word scam type, status pills with a "Details" toggle, action bar
@@ -149,3 +149,5 @@
 - Tested in Chrome with mocked API responses at 320, 375, 599, 600 and 1440 px: samples, saved-result
   banner, busy note, languages, upload/paste/drop, 15 MB limit, report + copy, share, reset, errors,
   hostile model output, reduced motion, text contrast (4.5:1 or better).
+- README and `og.png` show the new result card. The trust chip says "We don't store anything", and the
+  README states that content is sent to Google's Gemini API and may be used by Google on the free tier.
