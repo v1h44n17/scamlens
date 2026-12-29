@@ -13,7 +13,7 @@
 | 1 | Core analyze endpoint deployed | `v0.1.0` | Done |
 | 2 | Full UI + demo samples | `v0.2.0` | Done |
 | 3 | Tools + function calling | `v0.3.0` | Done |
-| 4 | Report, share, languages, polish | `v0.4.0` | Not started |
+| 4 | Report, share, languages, polish | `v0.4.0` | Done |
 | 5 | README, final checks, final deploy | `v1.0.0` | Not started |
 
 ## Decisions & notes
@@ -53,6 +53,23 @@
   proves primary 404 falls back to `gemma-4-31b-it`, guardrails upgrade LIKELY_SAFE on strong
   risk, bad values clamp, and the complaint report builds. Real `functionCall` parts were
   also observed from both models in Milestone 0.
+- **M4 polish verified:**
+  - WhatsApp share is verdict- and language-aware (English/Hindi/Gujarati prefixes and
+    tails; safe messages do not say "Scam alert"). Checked via mocked `/api/analyze`
+    responses in the browser for English SCAM and Hindi LIKELY_SAFE.
+  - Model fields containing `<img onerror=...>` render as literal text (textContent only),
+    no injected element, no script execution; modal shows draft; paid box appears when
+    `if_already_paid` is non-empty; footer updates per response (26b → 31b in the mock).
+  - Language radio switches `html lang`, persists in localStorage, and drives `/api/analyze`.
+  - 16 MB file rejected with the >15 MB toast; image preview/remove works; 4 sample canvases
+    all load as JPEG blobs (67 KB / 60 KB / 78 KB / 69 KB); live page loads with zero console
+    errors; tap targets 44–52 px.
+  - `test:pipeline` also proves a primary 404 falls back to 31b, guardrails upgrade
+    LIKELY_SAFE on strong risk, and thought parts never leak.
+  - Retry timers are cleared (`raceTimeout`/`raceUntil`/`waitAbortable`) so worker isolates
+    and Node tests exit promptly. 26b Phase B attempts get 18 s each (a real success took
+    14.98 s). `promptOnly` JSON was tried for 5 full attempts during a storm window with
+    0 successes vs `mimeOnly`; reverted to `mimeOnly` for strict JSON.
 - **API key:** only in gitignored `.dev.vars` locally and as a Cloudflare Pages secret in
   production. Never printed, never committed.
 - **UI verified in the in-app browser** (localhost): 4 sample chips + language radio group
@@ -84,5 +101,4 @@
 
 ## What's left
 
-- M4: report/share/languages/polish → tag `v0.4.0`.
 - M5: README, DoD checks, final deploy → tag `v1.0.0`.
