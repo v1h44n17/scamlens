@@ -2,7 +2,7 @@
 
 **Event:** HACKCEMBER'26 x Parul University (MLH) · Track: Best Use of Gemma 4
 **Repo:** https://github.com/v1h44n17/scamlens (public)
-**Live URL:** _deploying now — will be updated here_
+**Live URL:** https://scamlens-vp.pages.dev
 **Last updated:** 29 Dec 2026 (UTC morning)
 
 ## Milestones
@@ -10,7 +10,7 @@
 | # | Milestone | Tag | Status |
 |---|-----------|-----|--------|
 | 0 | API capability check (`scripts/test-gemma.mjs`) | — | Done (see `scripts/API_FINDINGS.md`) |
-| 1 | Core analyze endpoint deployed | `v0.1.0` | In progress |
+| 1 | Core analyze endpoint deployed | `v0.1.0` | Done |
 | 2 | Full UI + demo samples | `v0.2.0` | Not started |
 | 3 | Tools + function calling | `v0.3.0` | Not started |
 | 4 | Report, share, languages, polish | `v0.4.0` | Not started |
@@ -38,9 +38,14 @@
   `callWithFallback` now paces retries: ~4–5 s pause after a 503, honours 429 `retryDelay`
   (capped 30 s), and runs the slow 31b fallback in parallel on its own paced loop so a
   hanging 31b call cannot block 26b retries. Budgets: Phase A ≤ 18 s, Phase B ≤ 56 s total.
-- **First real end-to-end result (local):** SBI KYC sample screenshot → `SCAM`, risk 95,
-  check_url found `sbi-yono-kyc-verify.top` not registered + imitates SBI, report draft built;
-  took 31 s through several 503 retries on localhost.
+- **First real end-to-end results:**
+  - SBI KYC sample screenshot (local browser) → `SCAM`, risk 95, `check_url` found
+    `sbi-yono-kyc-verify.top` not registered + imitates SBI, report draft built (31 s).
+  - Plain text `hi` (local, after pacing change) → `LIKELY_SAFE`, risk 0, 45 s: Phase A
+    succeeded on first try (2.1 s), Phase B needed 8 retries during a 503 storm, then 26b
+    returned strict JSON (15 s). Proves pacing survives a storm without 429.
+  - Live `/api/analyze` on the SBI SMS returned 502 in 56 s during a 503 storm; the same
+    pipeline succeeds as soon as a request window opens (retry when API calms).
 - **API key:** only in gitignored `.dev.vars` locally and as a Cloudflare Pages secret in
   production. Never printed, never committed.
 - **Cloudflare Pages project** could not be named `scamlens` (Cloudflare API `code 8000000`
@@ -54,14 +59,16 @@
 
 ## Known issues
 
-- Gemini API intermittently returns fast 503 "high demand" errors for both Gemma 4 models;
-  end-to-end analysis was still flaky at the start of Milestone 1. Tuning retries.
+- Gemini API intermittently returns fast 503 "high demand" errors for both Gemma 4 models
+  for minutes at a time. Retries are paced (503 pauses, 429 retryDelay, parallel 31b
+  fallback) and succeed when a window opens; live SBI-SMS verification during a storm
+  returned the friendly 502 "busy" message after 56 s.
+- `npm run deploy` publishes `public/` + `functions/` + bundled `lib/`.
 - Cloudflare project create for the name `scamlens` failed with API error 8000000; using
   `scamlens-vp`.
 
 ## What's left
 
-- M1: reliable local analyze → deploy Pages → tag `v0.1.0` + release.
 - M2: full UI + samples verified in browser → tag `v0.2.0`.
 - M3: tools/function-calling verified live → tag `v0.3.0`.
 - M4: report/share/languages/polish → tag `v0.4.0`.
