@@ -84,7 +84,7 @@ Capability probe results and measured timings are in [`scripts/API_FINDINGS.md`]
 
 ```
 Browser (public/)
-  index.html · style.css · app.js · samples.js
+  index.html · style.css · app.js · render.js · image.js · samples.js
   ├─ compress screenshot in <canvas> (longest side ≤1280, JPEG 0.85, >15 MB rejected)
   ├─ POST /api/analyze  { image?, mimeType?, text, lang }
   └─ render verdict with textContent / createElement (no innerHTML)
