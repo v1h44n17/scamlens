@@ -18,6 +18,7 @@
 | 5 | README, final checks, final deploy | `v1.0.0` | Done |
 | 6 | UI/UX polish (branch `ui-polish`) | `v1.1.0` | Done |
 | 7 | Design v2 + complaint report fix | `v1.2.0` | Done |
+| 8 | Payment receipt accuracy | `v1.2.1` | Done |
 
 ## Decisions & notes
 
@@ -166,3 +167,15 @@
   Sites / Drive links, because anyone can publish there. Covered by pipeline test 6.
 - Preview deployments now have their own `GEMINI_API_KEY` secret, so live checks work there too.
 - Tested in Chrome only (320-1440px).
+
+## Payment receipt accuracy (`v1.2.1`)
+
+- **Bug:** a real Google Pay receipt came back SUSPICIOUS because of its small amount and masked digits.
+- Masked UPI IDs and phone numbers now return status `masked` with no risk signal (grey "Masked by app" pill).
+- The prompt asks for concrete evidence on receipts. Gemma still flagged "small amount", so `applyReceiptRules` in
+  `lib/validate.js` drops flags that are only about a small amount, masking or general advice. If nothing
+  else is left, and there is no risky context or tool signal, the verdict becomes LIKELY_SAFE.
+- New context chips under the message box, and a neutral "Only your own bank or UPI app can confirm" line.
+- **Limit:** a well-made fake receipt with no visible errors can also come back LIKELY_SAFE. A screenshot can't
+  prove payment, so the result always says to check your own bank/UPI app.
+- Covered by pipeline tests 7 and 8.
