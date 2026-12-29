@@ -3,7 +3,7 @@
 **Event:** HACKCEMBER'26 x Parul University (MLH) · Track: Best Use of Gemma 4
 **Repo:** https://github.com/v1h44n17/scamlens (public)
 **Live URL:** https://scamlens-vp.pages.dev
-**Last updated:** 29 Dec 2026 (UTC morning)
+**Last updated:** 29 Dec 2026, 12:20 PM IST
 
 ## Milestones
 
@@ -15,7 +15,7 @@
 | 3 | Tools + function calling | `v0.3.0` | Done |
 | 4 | Report, share, languages, polish | `v0.4.0` | Done |
 | 4.5 | Demo reliability: live 200s, saved sample results, busy notice | `v0.5.0` | Done |
-| 5 | README, final checks, final deploy | `v1.0.0` | Not started |
+| 5 | README, final checks, final deploy | `v1.0.0` | Done |
 
 ## Decisions & notes
 
@@ -122,6 +122,15 @@
 - `npm run deploy` publishes `public/` + `functions/` + bundled `lib/`. Cloudflare project
   create for the name `scamlens` failed with API error 8000000; using `scamlens-vp`.
 
+## Final checks (v1.0.0)
+
+- Live site: SBI text, all 4 sample screenshots (en), sample 1 (gu), a Hindi electricity scam
+  (SCAM 90, Hindi answer) and a harmless `socket.io` link (LIKELY_SAFE 10) all returned 200.
+- Typical live time is 15-50 s while Google returns 503s (~11 s of that is generation), so samples
+  often switch to their saved result at 25 s. That is expected.
+- No non-Gemma model names in the repo; API key absent from all tracked files and git history;
+  no unsafe DOM APIs; `test:tools` and `test:pipeline` pass, also from a fresh clone.
+
 ## What's left
 
-- M5: README, DoD checks, final deploy → tag `v1.0.0`.
+- Nothing required. Optional: demo video / Devpost text.
